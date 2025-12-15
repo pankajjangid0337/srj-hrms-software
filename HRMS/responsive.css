@@ -1,0 +1,204 @@
+/* Global responsive adjustments for HRMS project */
+
+/* Large tablets and small desktops */
+@media (max-width: 1199px) {
+  .dashboard-cards,
+  .quick-actions,
+  .stats-grid,
+  .additional-sections,
+  .performance-summary,
+  .performance-metrics {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .filters-row,
+  .header-container,
+  .action-toolbar,
+  .table-actions,
+  .task-stats,
+  .employee-actions,
+  .task-actions,
+  .notice-stats,
+  .kanban-header,
+  .page-header,
+  .summary-header,
+  .modal-toolbar {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+}
+
+/* Tablets */
+@media (max-width: 991px) {
+  .sidebar {
+    width: 100%;
+    position: relative;
+    height: auto;
+    box-shadow: none;
+  }
+
+  .sidebar .nav-item {
+    justify-content: flex-start;
+    padding-left: 1.5rem;
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: 1.5rem;
+  }
+
+  .header,
+  .header-container,
+  .filters-row,
+  .action-toolbar,
+  .task-stats,
+  .employee-actions,
+  .notice-stats,
+  .kra-stats,
+  .team-header,
+  .task-header,
+  .performance-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .header .date-card,
+  .header-container .btn,
+  .action-toolbar .btn,
+  .filters-row .btn,
+  .filters-row .form-select,
+  .filters-row .form-control,
+  .filters-row .select2,
+  .action-toolbar .form-control,
+  .action-toolbar .form-select {
+    width: 100% !important;
+  }
+
+  .stats-grid,
+  .dashboard-cards,
+  .quick-actions,
+  .additional-sections,
+  .team-members,
+  .kanban-container,
+  .performance-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .table-container,
+  .modal-body,
+  .card {
+    padding: 1rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  body,
+  .main-content {
+    padding: 1rem;
+  }
+
+  .stats-grid,
+  .dashboard-cards,
+  .quick-actions,
+  .additional-sections,
+  .team-members,
+  .kanban-container,
+  .performance-metrics,
+  .performance-summary,
+  .summary-grid,
+  .notice-board,
+  .employee-list,
+  .task-list {
+    grid-template-columns: 1fr;
+  }
+
+  .header-container .page-title,
+  .page-title {
+    font-size: 1.2rem;
+  }
+
+  .filters-row,
+  .action-toolbar,
+  .task-stats,
+  .employee-actions,
+  .task-actions,
+  .notice-stats,
+  .kra-stats,
+  .team-header,
+  .task-header,
+  .performance-header,
+  .modal-toolbar {
+    width: 100%;
+  }
+
+  .filters-row .filter-group,
+  .filters-row .form-control,
+  .filters-row .form-select,
+  .filters-row .select2-container,
+  .action-toolbar .form-control,
+  .action-toolbar .form-select {
+    flex: 1 1 100%;
+    width: 100% !important;
+  }
+
+  .toast-container {
+    left: 0;
+    right: 0;
+    width: calc(100% - 2rem);
+  }
+
+  .table-container,
+  .dataTables_wrapper,
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 600px;
+  }
+
+  .btn,
+  .btn-group .btn,
+  .modal-footer .btn,
+  .action-toolbar .btn,
+  .filters-row .btn,
+  .header .btn,
+  .table-actions .btn,
+  .task-actions .btn {
+    width: 100%;
+  }
+
+  .search-box input {
+    width: 100%;
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 480px) {
+  .page-title,
+  .header h1 {
+    font-size: 1.15rem;
+  }
+
+  .date-card {
+    align-self: stretch;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .card,
+  .section-card,
+  .task-card,
+  .employee-card,
+  .notice-board-card {
+    padding: 0.85rem;
+  }
+
+  table {
+    min-width: 520px;
+  }
+}

@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRMS | My Tasks</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #e0e7ff;
+      --secondary-color: #64748b;
+      --secondary-light: #f1f5f9;
+      --success-color: #10b981;
+      --success-light: #d1fae5;
+      --danger-color: #ef4444;
+      --danger-light: #fee2e2;
+      --warning-color: #f59e0b;
+      --warning-light: #fef3c7;
+      --info-color: #0ea5e9;
+      --info-light: #e0f2fe;
+      --border-radius: 10px;
+      --box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --box-shadow-hover: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      line-height: 1.5;
+      padding: 2rem;
+    }
+    
+    /* Header */
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 0;
+    }
+    
+    .page-title i {
+      font-size: 1.75rem;
+      color: var(--primary-color);
+    }
+    
+    /* Buttons */
+    .btn {
+      border-radius: var(--border-radius);
+      font-weight: 500;
+      padding: 0.625rem 1.25rem;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .btn-primary {
+      background-color: var(--primary-color);
+      border: none;
+      box-shadow: 0 1px 2px rgba(79, 70, 229, 0.2);
+    }
+    
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--box-shadow-hover);
+    }
+    
+    .btn-outline-primary {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+    
+    .btn-outline-primary:hover {
+      background-color: var(--primary-light);
+    }
+    
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+    }
+    
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      box-shadow: var(--box-shadow);
+      border-left: 4px solid;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--box-shadow-hover);
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 40px;
+      height: 40px;
+      opacity: 0.1;
+      background: currentColor;
+      border-radius: 0 0 0 100%;
+    }
+    
+    .stat-card.total { border-color: var(--primary-color); color: var(--primary-color); background: white; }
+    .stat-card.completed { border-color: var(--success-color); color: var(--success-color); background: white; }
+    .stat-card.progress { border-color: var(--warning-color); color: var(--warning-color); background: white; }
+    .stat-card.pending { border-color: var(--danger-color); color: var(--danger-color); background: white; }
+    
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--secondary-color);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .stat-label i {
+      font-size: 1.25rem;
+    }
+    
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+    }
+    
+    /* Progress Bar */
+    .progress-container {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 1.25rem;
+      box-shadow: var(--box-shadow);
+      margin-bottom: 2rem;
+    }
+    
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      color: #334155;
+      font-weight: 500;
+    }
+    
+    .progress {
+      height: 8px;
+      border-radius: 4px;
+      background-color: #e2e8f0;
+    }
+    
+    .progress-bar {
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+    
+    /* Filters */
+    .filters-row {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      background: white;
+      padding: 1.25rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+    }
+    
+    .filter-group {
+      flex: 1;
+      min-width: 200px;
+    }
+    
+    .filter-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: #334155;
+      display: block;
+    }
+    
+    /* Kanban Board */
+    .kanban-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+    }
+    
+    .kanban-column {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 1.25rem;
+      box-shadow: var(--box-shadow);
+      transition: var(--transition);
+    }
+    
+    .kanban-column:hover {
+      box-shadow: var(--box-shadow-hover);
+    }
+    
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .column-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .column-title i {
+      font-size: 0.875rem;
+    }
+    
+    /* Status indicator dots */
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    
+    .status-dot.pending { background-color: var(--danger-color); }
+    .status-dot.progress { background-color: var(--warning-color); }
+    .status-dot.completed { background-color: var(--success-color); }
+    
+    .column-count {
+      background: var(--secondary-light);
+      color: var(--secondary-color);
+      border-radius: 50px;
+      padding: 0.375rem 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    
+    .task-list {
+      min-height: 100px;
+      padding: 0.5rem;
+    }
+    
+    /* Task Cards */
+    .task-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--border-radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      cursor: grab;
+      transition: var(--transition);
+      box-shadow: var(--box-shadow);
+      position: relative;
+    }
+    
+    .task-card:hover {
+      border-color: var(--primary-color);
+      box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .task-card.dragging {
+      opacity: 0.8;
+      transform: rotate(2deg);
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+    }
+    
+    .task-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      border-radius: var(--border-radius) 0 0 var(--border-radius);
+    }
+    
+    .task-card.priority-low::before { background: var(--info-color); }
+    .task-card.priority-medium::before { background: var(--warning-color); }
+    .task-card.priority-high::before { background: var(--danger-color); }
+    
+    .task-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .task-title i {
+      font-size: 0.875rem;
+      color: var(--secondary-color);
+    }
+    
+    .task-description {
+      font-size: 0.875rem;
+      color: var(--secondary-color);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+    
+    .task-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    
+    .task-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .task-priority {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.5rem 1rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: 50px;
+      text-transform: capitalize;
+      gap: 0.5rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .priority-low { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+    .priority-medium { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .priority-high { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    
+    .task-due {
+      font-size: 0.875rem;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.375rem 0.75rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      transition: var(--transition);
+    }
+    
+    .task-due.overdue {
+      color: #dc2626;
+      font-weight: 500;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    
+    .task-dates {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    
+    .task-date-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8125rem;
+      color: #475569;
+      padding: 0.5rem 0.75rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      transition: var(--transition);
+    }
+    
+    .task-date-item:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .task-date-item i {
+      color: #64748b;
+      font-size: 0.75rem;
+      width: 16px;
+      text-align: center;
+    }
+    
+    .task-date-item.in-progress {
+      background: #f0f9ff;
+      border-color: #0ea5e9;
+      color: #0369a1;
+    }
+    
+    .task-date-item.in-progress i {
+      color: #0ea5e9;
+    }
+    
+    /* Overdue task card styling */
+    .task-card.overdue {
+      background-color: #fef2f2;
+      border-left: 4px solid var(--danger-color);
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
+    }
+    
+    .task-card.overdue:hover {
+      background-color: #fee2e2;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+    
+    .task-card.overdue .task-title {
+      color: var(--danger-color);
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--secondary-color);
+    }
+    
+    .empty-state i {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+    }
+    
+    .empty-state p {
+      margin-bottom: 0;
+    }
+    
+    /* Modals */
+    .modal-content {
+      border-radius: var(--border-radius);
+      border: none;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+    }
+    
+    .modal-header {
+      background: var(--primary-color);
+      color: white;
+      border-radius: var(--border-radius) var(--border-radius) 0 0 !important;
+      padding: 1.25rem;
+    }
+    
+    .modal-header .btn-close {
+      filter: invert(1);
+      opacity: 0.8;
+    }
+    
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .modal-body {
+      padding: 1.5rem;
+    }
+    
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid #e2e8f0;
+    }
+    
+    /* Form Elements */
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: #334155;
+    }
+    
+    .form-control, .form-select, .select2-selection {
+      border-radius: var(--border-radius) !important;
+      padding: 0.625rem 0.875rem !important;
+      font-size: 0.875rem;
+      border: 1px solid #e2e8f0 !important;
+      transition: var(--transition);
+    }
+    
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary-color) !important;
+      box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.1) !important;
+    }
+    
+    .select2-container--default .select2-selection--single {
+      height: auto !important;
+    }
+    
+    .select2-container--default .select2-selection--multiple {
+      min-height: auto !important;
+    }
+    
+    .flatpickr-input {
+      background: white !important;
+    }
+    
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 1100;
+    }
+    
+    .toast {
+      border-radius: var(--border-radius) !important;
+      font-size: 0.875rem;
+      border: none;
+      box-shadow: var(--box-shadow-hover);
+    }
+    
+    .toast-body {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    
+    /* Performance Rating Styles */
+    .performance-rating-card {
+      margin-bottom: 2rem;
+    }
+    
+    .performance-rating-card .card {
+      border: none;
+      box-shadow: var(--box-shadow);
+      border-radius: var(--border-radius);
+    }
+    
+    .performance-rating-card .card-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: var(--border-radius) var(--border-radius) 0 0;
+      border: none;
+    }
+    
+    .rating-display {
+      padding: 1rem;
+    }
+    
+    .grade-display {
+      padding: 1rem;
+    }
+    
+    .score-details {
+      padding: 1rem;
+      font-size: 0.8rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      body {
+        padding: 1.5rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      
+      .filters-row {
+        gap: 1rem;
+      }
+      
+      .kanban-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      body {
+        padding: 1rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .header-container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-container">
+    <h1 class="page-title">
+      <i class="fas fa-tasks"></i> My Tasks
+    </h1>
+    <div>
+      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#taskModal">
+        <i class="fas fa-plus me-1"></i> New Task
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card total fade-in" style="animation-delay: 0.1s">
+      <div class="stat-label">
+        <i class="fas fa-list"></i> Total Tasks
+      </div>
+      <h3 class="stat-value" id="totalCount">0</h3>
+    </div>
+    <div class="stat-card completed fade-in" style="animation-delay: 0.2s">
+      <div class="stat-label">
+        <i class="fas fa-check-circle"></i> Completed
+      </div>
+      <h3 class="stat-value" id="completedCount">0</h3>
+    </div>
+    <div class="stat-card progress fade-in" style="animation-delay: 0.3s">
+      <div class="stat-label">
+        <i class="fas fa-spinner"></i> In Progress
+      </div>
+      <h3 class="stat-value" id="progressCount">0</h3>
+    </div>
+    <div class="stat-card pending fade-in" style="animation-delay: 0.4s">
+      <div class="stat-label">
+        <i class="fas fa-clock"></i> Pending
+      </div>
+      <h3 class="stat-value" id="pendingCount">0</h3>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-container fade-in" style="animation-delay: 0.5s">
+    <div class="progress-label">
+      <span>Task Completion Progress</span>
+      <span id="completionPercentage">0%</span>
+    </div>
+    <div class="progress">
+      <div class="progress-bar bg-success" id="completionBar" role="progressbar" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <!-- Performance Rating Card -->
+  <!-- <div class="performance-rating-card fade-in" style="animation-delay: 0.55s">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0">
+          <i class="fas fa-star text-warning"></i> Performance Rating
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4 text-center">
+            <div id="performanceRating" class="rating-display">
+              <div style="font-size: 1.2rem; margin-bottom: 5px;">⭐⭐⭐⭐⭐</div>
+              <div style="font-size: 1.1rem; font-weight: bold;">Loading...</div>
+            </div>
+          </div>
+          <div class="col-md-4 text-center">
+            <div class="grade-display">
+              <div style="font-size: 0.9rem; color: #6c757d;">Grade</div>
+              <div id="ratingGrade" style="font-size: 1.5rem; font-weight: bold; color: #28a745;">A+</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div id="ratingScore" class="score-details">
+              <div style="font-size: 0.75rem; line-height: 1.4;">
+                📊 Loading task details...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div> -->
+
+  <!-- Filters -->
+  <div class="filters-row fade-in" style="animation-delay: 0.6s">
+    <div class="filter-group">
+      <label for="searchInput" class="filter-label">Search</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="fas fa-search"></i></span>
+        <input type="text" id="searchInput" class="form-control" placeholder="Search tasks...">
+      </div>
+    </div>
+    <div class="filter-group">
+      <label for="statusFilter" class="filter-label">Status</label>
+      <select id="statusFilter" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="priorityFilter" class="filter-label">Priority</label>
+      <select id="priorityFilter" class="form-select">
+        <option value="">All Priorities</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Kanban Board -->
+  <div class="kanban-container">
+    <!-- Pending Column -->
+    <div class="kanban-column fade-in" style="animation-delay: 0.7s">
+      <div class="column-header">
+        <h3 class="column-title">
+          <span class="status-dot pending"></span> Pending
+        </h3>
+        <span class="column-count" id="pendingCountBadge">0</span>
+      </div>
+      <div id="pendingTasks" class="task-list" data-status="Pending">
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <p>No pending tasks</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- In Progress Column -->
+    <div class="kanban-column fade-in" style="animation-delay: 0.8s">
+      <div class="column-header">
+        <h3 class="column-title">
+          <span class="status-dot progress"></span> In Progress
+        </h3>
+        <span class="column-count" id="progressCountBadge">0</span>
+      </div>
+      <div id="progressTasks" class="task-list" data-status="In Progress">
+        <div class="empty-state">
+          <i class="fas fa-spinner"></i>
+          <p>No tasks in progress</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed Column -->
+    <div class="kanban-column fade-in" style="animation-delay: 0.9s">
+      <div class="column-header">
+        <h3 class="column-title">
+          <span class="status-dot completed"></span> Completed
+        </h3>
+        <span class="column-count" id="completedCountBadge">0</span>
+      </div>
+      <div id="completedTasks" class="task-list" data-status="Completed">
+        <div class="empty-state">
+          <i class="fas fa-check-circle"></i>
+          <p>No completed tasks</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal fade" id="taskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="fas fa-tasks me-1"></i> <span id="modalTitle">New Task</span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="taskForm">
+          <div class="modal-body p-3">
+            <input type="hidden" id="taskId">
+            <div class="row g-3">
+              <div class="col-md-12">
+                <label for="title" class="form-label">Task Title</label>
+                <input type="text" class="form-control" id="title" placeholder="Enter task title" required>
+              </div>
+              <div class="col-md-12">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control" id="description" rows="3" placeholder="Enter task description" required></textarea>
+              </div>
+              <div class="col-md-6">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" id="status" required>
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="priority" class="form-label">Priority</label>
+                <select class="form-select" id="priority" required>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div class="col-md-12">
+                <label for="due_date" class="form-label">Due Date</label>
+                <input type="text" class="form-control flatpickr" id="due_date" placeholder="Select date" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer px-3 py-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="submitBtn">
+              <span id="submitBtnText">Create</span>
+              <span class="spinner-border spinner-border-sm d-none" id="submitSpinner" role="status" aria-hidden="true"></span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal -->
+  <div class="modal fade" id="taskDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="fas fa-info-circle me-1"></i> Task Details
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3" id="taskDetailContent">
+          <!-- Will be populated from JS -->
+        </div>
+        <div class="modal-footer px-3 py-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary btn-sm" id="editTaskBtn">Edit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container">
+    <div class="toast align-items-center text-white bg-success" id="successToast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">
+          <i class="fas fa-check-circle me-2"></i>
+          <span id="toastMessage">Task created successfully!</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+  try {
+    $(document).ready(function() {
+      // --- Store all tasks for fast lookup ---
+      let allTasksCache = [];
+
+      // Initialize plugins
+      $('.flatpickr').flatpickr({
+        dateFormat: "Y-m-d",
+        minDate: "today"
+      });
+
+      // Initialize toast
+      const toast = new bootstrap.Toast(document.getElementById('successToast'));
+
+      // Initialize modals
+      const taskModal = new bootstrap.Modal(document.getElementById('taskModal'));
+      const taskDetailModal = new bootstrap.Modal(document.getElementById('taskDetailModal'));
+
+      // Fetch all tasks for current employee
+      function fetchTasks() {
+        // In a real app, this would filter by current employee ID
+        return $.ajax({
+          url: 'get_my_tasks.php',
+          method: 'GET',
+          dataType: 'json'
+        });
+      }
+
+      // Fetch single task
+      function fetchTask(id) {
+        return $.ajax({
+          url: 'get_my_tasks.php',
+          method: 'GET',
+          dataType: 'json',
+          data: { id: id }
+        });
+      }
+
+             // Update completion percentage
+       function updateCompletionPercentage(total, completed) {
+         const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+         $('#completionPercentage').text(`${percentage}%`);
+         $('#completionBar').css('width', `${percentage}%`);
+         
+         // Note: Removed automatic status updates to respect HR's manual settings
+       }
+
+      // Drag and drop
+      function initializeSortable() {
+        ['pendingTasks', 'progressTasks', 'completedTasks'].forEach(function(listId) {
+          new Sortable(document.getElementById(listId), {
+            group: 'tasks',
+            animation: 150,
+            ghostClass: 'dragging',
+            onEnd: function(evt) {
+              updateTaskStatus(evt.item.dataset.taskId, evt.to.dataset.status);
+            }
+          });
+        });
+      }
+
+      // Update task status
+      function updateTaskStatus(taskId, newStatus) {
+        $.post('update_task_status.php', {
+          id: taskId,
+          status: newStatus
+        }, function(response) {
+          if (response.trim() === 'success') {
+            showToast('Task status updated!');
+            
+            // Update Performance Rating when task status changes
+            updatePerformanceRating();
+            
+            loadTasks();
+          } else {
+            showToast('Failed to update task status');
+            loadTasks();
+          }
+        });
+      }
+
+      // Toast
+      function showToast(message) {
+        $('#toastMessage').text(message);
+        toast.show();
+      }
+
+      // Format date
+      function formatDate(dateString) {
+        if (!dateString) return 'No due date';
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        const dateObj = new Date(dateString);
+        if (isNaN(dateObj.getTime())) return 'Invalid date';
+        return dateObj.toLocaleDateString(undefined, options);
+      }
+
+      // Overdue check
+      function isOverdue(dueDate) {
+        if (!dueDate) return false;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const due = new Date(dueDate);
+        due.setHours(0, 0, 0, 0);
+        return due < today;
+      }
+
+      // Add task to UI
+      function addTaskToUI(task) {
+        const taskCard = createTaskCard(task);
+
+        // Add to correct column
+        if (task.status === 'Pending') {
+          $('#pendingTasks .empty-state').remove();
+          $('#pendingTasks').prepend(taskCard);
+        } else if (task.status === 'In Progress') {
+          $('#progressTasks .empty-state').remove();
+          $('#progressTasks').prepend(taskCard);
+        } else if (task.status === 'Completed') {
+          $('#completedTasks .empty-state').remove();
+          $('#completedTasks').prepend(taskCard);
+        }
+        
+        // Update stats counts (optimistically)
+        const pendingCount = $('#pendingTasks .task-card').length;
+        const progressCount = $('#progressTasks .task-card').length;
+        const completedCount = $('#completedTasks .task-card').length;
+        const totalCount = pendingCount + progressCount + completedCount;
+        
+        $('#pendingCount').text(pendingCount);
+        $('#progressCount').text(progressCount);
+        $('#completedCount').text(completedCount);
+        $('#totalCount').text(totalCount);
+        
+        $('#pendingCountBadge').text(pendingCount);
+        $('#progressCountBadge').text(progressCount);
+        $('#completedCountBadge').text(completedCount);
+        
+        updateCompletionPercentage(totalCount, completedCount);
+      }
+
+      // Load tasks
+      function loadTasks(callback) {
+        fetchTasks().done(function(response) {
+          // Handle both old format (direct array) and new format (object with success/tasks)
+          let tasks;
+          if (Array.isArray(response)) {
+            tasks = response;
+          } else if (response && response.success && Array.isArray(response.tasks)) {
+            tasks = response.tasks;
+          } else {
+            console.error('Unexpected response format:', response);
+            tasks = [];
+          }
+          
+          allTasksCache = tasks; // cache for filtering
+          
+          // Debug logging
+          console.log('Tasks loaded for employee:', tasks.length, 'tasks');
+          tasks.forEach(function(task) {
+            console.log('Task:', task.id, task.title, 'assigned by:', task.assigned_by_name);
+          });
+
+          // Get today's date
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+
+                     // Process each task
+           tasks.forEach(function(task) {
+             // Check if task is overdue
+             const dueDate = task.due_date ? new Date(task.due_date) : null;
+             if (dueDate) dueDate.setHours(0, 0, 0, 0);
+             
+             task.isOverdue = (task.status !== 'Completed' && dueDate && dueDate < today);
+             
+             // Note: Removed automatic status updates to respect HR's manual settings
+             // Task status will remain as HR set it (Pending, In Progress, or Completed)
+           });
+
+          let pendingCount = 0, progressCount = 0, completedCount = 0;
+          $('#pendingTasks').empty();
+          $('#progressTasks').empty();
+          $('#completedTasks').empty();
+
+          if (tasks.length === 0) {
+            $('#pendingTasks').html('<div class="empty-state"><i class="fas fa-inbox"></i><p>No pending tasks</p></div>');
+            $('#progressTasks').html('<div class="empty-state"><i class="fas fa-spinner"></i><p>No tasks in progress</p></div>');
+            $('#completedTasks').html('<div class="empty-state"><i class="fas fa-check-circle"></i><p>No completed tasks</p></div>');
+          } else {
+            tasks.forEach(function(task) {
+              const taskCard = createTaskCard(task);
+
+              if (task.status === 'Pending') {
+                $('#pendingTasks').append(taskCard);
+                pendingCount++;
+              } else if (task.status === 'In Progress') {
+                $('#progressTasks').append(taskCard);
+                progressCount++;
+              } else if (task.status === 'Completed') {
+                $('#completedTasks').append(taskCard);
+                completedCount++;
+              }
+            });
+          }
+
+          $('#totalCount').text(pendingCount + progressCount + completedCount);
+          $('#pendingCount').text(pendingCount);
+          $('#progressCount').text(progressCount);
+          $('#completedCount').text(completedCount);
+
+          $('#pendingCountBadge').text(pendingCount);
+          $('#progressCountBadge').text(progressCount);
+          $('#completedCountBadge').text(completedCount);
+          
+          updateCompletionPercentage(pendingCount + progressCount + completedCount, completedCount);
+
+          applyFilters();
+
+          if (typeof callback === "function") callback();
+        }).fail(function(xhr, status, error) {
+          console.error('Failed to load tasks:', xhr.responseText);
+          showToast('Failed to load tasks: ' + error);
+        });
+      }
+
+      // Show task details
+      function showTaskDetails(taskId) {
+        fetchTask(taskId).done(function(response) {
+          // Handle both old format (direct object) and new format (object with success/task)
+          let task;
+          if (response && response.success && response.task) {
+            task = response.task;
+          } else if (Array.isArray(response)) {
+            task = response[0];
+          } else {
+            task = response;
+          }
+          
+          $('#taskDetailContent').html(`
+            <div class="mb-3">
+              <h6 class="fw-bold mb-1">Description</h6>
+              <p class="mb-0">${task.description || 'No description provided'}</p>
+            </div>
+            <div class="row mb-3">
+              <div class="col-6">
+                <h6 class="fw-bold mb-1">Status</h6>
+                <span class="badge ${task.status === 'Pending' ? 'bg-danger' : 
+                                     task.status === 'In Progress' ? 'bg-warning' : 'bg-success'}">
+                  ${task.status}
+                </span>
+              </div>
+              <div class="col-6">
+                <h6 class="fw-bold mb-1">Priority</h6>
+                <span class="badge ${task.priority === 'low' ? 'bg-info' : 
+                                     task.priority === 'medium' ? 'bg-warning' : 'bg-danger'}">
+                  ${task.priority}
+                </span>
+              </div>
+            </div>
+            <div class="mb-3">
+              <h6 class="fw-bold mb-1">Due Date</h6>
+              <div class="${isOverdue(task.due_date) ? 'text-danger' : ''}">
+                <i class="fas fa-calendar-day me-1"></i> ${formatDate(task.due_date)}
+                ${isOverdue(task.due_date) ? '<span class="badge bg-danger ms-2">Overdue</span>' : ''}
+              </div>
+            </div>
+            <div class="mb-3">
+              <h6 class="fw-bold mb-1">Created At</h6>
+              <div>
+                <i class="fas fa-calendar-plus me-1"></i> ${formatDate(task.created_at)}
+              </div>
+            </div>
+          `);
+
+          $('#editTaskBtn').attr('data-id', taskId);
+          taskDetailModal.show();
+        }).fail(function() {
+          showToast('Failed to load task details');
+        });
+      }
+
+      // Handle form submission
+      $('#taskForm').on('submit', function(e) {
+        e.preventDefault();
+
+        const taskId = $('#taskId').val();
+        const isEdit = taskId !== '';
+
+        const formData = {
+          id: taskId,
+          title: $('#title').val(),
+          description: $('#description').val(),
+          status: $('#status').val(),
+          priority: $('#priority').val(),
+          due_date: $('#due_date').val()
+        };
+
+        $('#submitBtnText').text(isEdit ? 'Saving...' : 'Creating...');
+        $('#submitSpinner').removeClass('d-none');
+        $('#submitBtn').prop('disabled', true);
+
+        // --- OPTIMISTIC UI: Add task immediately ---
+        if (!isEdit) {
+          // For new task, add to UI immediately
+          // Create a temp task object (id will be set by backend, so use a temp id for now)
+          const tempTask = {
+            id: 'temp-' + Date.now(),
+            title: formData.title,
+            description: formData.description,
+            status: formData.status,
+            priority: formData.priority,
+            due_date: formData.due_date,
+            created_at: new Date().toISOString()
+          };
+          addTaskToUI(tempTask);
+          // Hide modal and reset form immediately
+          taskModal.hide();
+          $('#taskForm')[0].reset();
+          showToast('Task created!');
+        } else {
+          // For edit, optimistically update UI (optional, but for now just reload after save)
+        }
+
+        // Now send to backend
+        $.post('save_my_task.php', formData, function(response) {
+          if (response.trim() === 'success') {
+            // For edit, update UI after save
+            if (isEdit) {
+              taskModal.hide();
+              $('#taskForm')[0].reset();
+              showToast('Task updated!');
+            }
+            // Always reload tasks after modal is hidden to sync with backend
+            $('#taskModal').one('hidden.bs.modal', function() {
+              loadTasks();
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: response,
+              confirmButtonColor: 'var(--primary-color)'
+            });
+            $('#submitBtnText').text(isEdit ? 'Save' : 'Create');
+            $('#submitSpinner').addClass('d-none');
+            $('#submitBtn').prop('disabled', false);
+            // If error and we did optimistic add, reload tasks to remove temp card
+            if (!isEdit) {
+              loadTasks();
+            }
+          }
+        });
+      });
+
+      // Reset modal when closed
+      $('#taskModal').on('hidden.bs.modal', function() {
+        $('#taskForm')[0].reset();
+        $('#taskId').val('');
+        $('#modalTitle').text('New Task');
+        $('#submitBtnText').text('Create');
+        $('#submitSpinner').addClass('d-none');
+        $('#submitBtn').prop('disabled', false);
+      });
+
+      // Edit task button
+      $(document).on('click', '.edit-task', function() {
+        const taskId = $(this).data('id');
+        fetchTask(taskId).done(function(response) {
+          // Handle both old format (direct object) and new format (object with success/task)
+          let task;
+          if (response && response.success && response.task) {
+            task = response.task;
+          } else if (Array.isArray(response)) {
+            task = response[0];
+          } else {
+            task = response;
+          }
+          $('#taskId').val(task.id);
+          $('#title').val(task.title);
+          $('#description').val(task.description);
+          $('#status').val(task.status);
+          $('#priority').val(task.priority);
+          $('#due_date').val(task.due_date);
+
+          $('#modalTitle').text('Edit Task');
+          $('#submitBtnText').text('Save');
+          $('#submitSpinner').addClass('d-none');
+          $('#submitBtn').prop('disabled', false);
+          taskModal.show();
+        }).fail(function() {
+          showToast('Failed to load task details');
+        });
+      });
+
+      // View task button
+      $(document).on('click', '.view-task', function() {
+        showTaskDetails($(this).data('id'));
+      });
+
+      // Delete task button
+      $(document).on('click', '.delete-task', function() {
+        const taskId = $(this).data('id');
+        Swal.fire({
+          title: 'Delete Task?',
+          text: "This cannot be undone",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: 'var(--danger-color)',
+          cancelButtonColor: 'var(--secondary-color)',
+          confirmButtonText: 'Delete',
+          cancelButtonText: 'Cancel',
+          width: '400px'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.post('delete_my_task.php', { id: taskId }, function(response) {
+              if (response.trim() === 'success') {
+                showToast('Task deleted!');
+                loadTasks();
+              } else {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  text: 'Delete failed: ' + response,
+                  confirmButtonColor: 'var(--primary-color)'
+                });
+              }
+            });
+          }
+        });
+      });
+
+      // Edit button in detail modal
+      $('#editTaskBtn').on('click', function() {
+        taskDetailModal.hide();
+        $('.edit-task[data-id="' + $(this).data('id') + '"]').click();
+      });
+
+      // Filter tasks
+      function applyFilters() {
+        const searchText = $('#searchInput').val().toLowerCase();
+        const statusFilter = $('#statusFilter').val();
+        const priorityFilter = $('#priorityFilter').val();
+
+        $('.task-card').each(function() {
+          const $card = $(this);
+          const taskText = $card.text().toLowerCase();
+          const taskStatus = $card.parent().data('status');
+          const taskPriority = $card.find('.task-priority').text();
+
+          const matchesSearch = searchText === '' || taskText.includes(searchText);
+          const matchesStatus = statusFilter === '' || taskStatus === statusFilter;
+          const matchesPriority = priorityFilter === '' || taskPriority === priorityFilter;
+
+          if (matchesSearch && matchesStatus && matchesPriority) {
+            $card.show();
+          } else {
+            $card.hide();
+          }
+        });
+
+        // Show empty state if no tasks are visible in a column
+        ['pendingTasks', 'progressTasks', 'completedTasks'].forEach(function(columnId) {
+          const $column = $('#' + columnId);
+          if ($column.find('.task-card:visible').length === 0 && $column.find('.empty-state').length === 0) {
+            let icon, text;
+            if (columnId === 'pendingTasks') {
+              icon = 'fas fa-inbox';
+              text = 'No pending tasks match filters';
+            } else if (columnId === 'progressTasks') {
+              icon = 'fas fa-spinner';
+              text = 'No in progress tasks match filters';
+            } else {
+              icon = 'fas fa-check-circle';
+              text = 'No completed tasks match filters';
+            }
+            $column.append(`<div class="empty-state"><i class="${icon}"></i><p>${text}</p></div>`);
+          }
+        });
+      }
+
+      // Automatic task status update function
+      function autoUpdateTaskStatuses() {
+        $.ajax({
+          url: 'auto_update_task_status.php',
+          method: 'GET',
+          data: { action: 'both' },
+          dataType: 'json'
+        }).done(function(response) {
+          if (response.success) {
+            if (response.updated_count > 0) {
+              showToast(`${response.updated_count} task(s) automatically moved to "In Progress"`);
+            }
+            if (response.overdue_count > 0) {
+              console.log(`${response.overdue_count} overdue task(s) found`);
+            }
+          } else {
+            console.error('Auto update failed:', response.error);
+          }
+        }).fail(function(xhr, status, error) {
+          console.error('Auto update request failed:', error);
+        });
+      }
+
+      // Enhanced overdue check function
+      function isOverdue(dueDate) {
+        if (!dueDate) return false;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const due = new Date(dueDate);
+        due.setHours(0, 0, 0, 0);
+        return due < today;
+      }
+
+      // Enhanced task card creation with overdue styling
+      function createTaskCard(task) {
+        const isTaskOverdue = isOverdue(task.due_date);
+
+        const taskCard = $(`
+          <div class="task-card priority-${task.priority}${isTaskOverdue ? ' overdue' : ''}" data-task-id="${task.id || 'temp-' + Date.now()}">
+            <div class="task-title">
+              <i class="fas fa-${task.priority === 'high' ? 'exclamation-circle' : task.priority === 'medium' ? 'info-circle' : 'circle'}"></i>
+              ${task.title}
+            </div>
+            <div class="task-description">${task.description || 'No description'}</div>
+            <div class="task-meta">
+              <div class="task-meta-row">
+                <span class="task-priority priority-${task.priority}">
+                  <i class="fas fa-${task.priority === 'high' ? 'arrow-up' : task.priority === 'medium' ? 'equals' : 'arrow-down'}"></i>
+                  ${task.priority}
+                </span>
+                <span class="task-due ${isTaskOverdue ? 'overdue' : ''}">
+                  <i class="fas fa-calendar-day"></i> ${formatDate(task.due_date)}
+                  ${isTaskOverdue ? '<span class="badge bg-danger ms-1" style="font-size: 0.6rem;">Overdue</span>' : ''}
+                </span>
+              </div>
+              <div class="task-dates">
+                <div class="task-date-item">
+                  <i class="fas fa-calendar-plus"></i>
+                  <span><strong>Assigned:</strong> ${formatDate(task.from_date || task.created_at)}</span>
+                </div>
+                ${task.in_progress_date ? `
+                <div class="task-date-item in-progress">
+                  <i class="fas fa-hourglass-half"></i>
+                  <span><strong>Started:</strong> ${formatDate(task.in_progress_date)}</span>
+                </div>
+                ` : ''}
+              </div>
+            </div>
+            <div class="task-actions">
+              <button class="btn btn-sm btn-outline-primary view-task" data-id="${task.id || ''}">
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button class="btn btn-sm btn-outline-warning edit-task" data-id="${task.id || ''}">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              <button class="btn btn-sm btn-outline-danger delete-task" data-id="${task.id || ''}">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </div>
+          </div>
+        `);
+
+        return taskCard;
+      }
+
+      // Function to update Performance Rating
+      function updatePerformanceRating() {
+        console.log('Updating performance rating...');
+        
+        // Call the performance rating API to recalculate
+        $.ajax({
+          url: 'calculate_rating_fixed.php',
+          method: 'GET',
+          dataType: 'json'
+        })
+        .done(function(response) {
+          if (response.success) {
+            console.log('Performance rating updated successfully');
+            console.log('New rating:', response.rating);
+            
+            // Show notification to employee
+            showToast('Performance rating updated!');
+            
+            // Update performance rating display if it exists on this page
+            updatePerformanceRatingDisplay(response);
+          } else {
+            console.error('Failed to update performance rating:', response.error);
+          }
+        })
+        .fail(function(xhr, status, error) {
+          console.error('Error updating performance rating:', error);
+        });
+      }
+      
+      // Function to update performance rating display
+      function updatePerformanceRatingDisplay(data) {
+        // Check if performance rating elements exist on this page
+        const ratingElement = $('#performanceRating');
+        const gradeElement = $('#ratingGrade');
+        const scoreElement = $('#ratingScore');
+        
+        if (ratingElement.length > 0) {
+          const score = data.rating.overall_score;
+          let stars = '';
+          
+          if (score >= 90) {
+            stars = '⭐⭐⭐⭐⭐'; // 5 stars for 90%+
+          } else if (score >= 80) {
+            stars = '⭐⭐⭐⭐'; // 4 stars for 80-89%
+          } else if (score >= 70) {
+            stars = '⭐⭐⭐'; // 3 stars for 70-79%
+          } else if (score >= 50) {
+            stars = '⭐⭐'; // 2 stars for 50-69%
+          } else {
+            stars = '⭐'; // 1 star for <50%
+          }
+          
+          ratingElement.html(`
+            <div style="font-size: 1.2rem; margin-bottom: 5px;">${stars}</div>
+            <div style="font-size: 1.1rem; font-weight: bold;">${score}/100</div>
+          `);
+          
+          if (gradeElement.length > 0) {
+            gradeElement.text(data.rating.grade);
+            gradeElement.css('color', data.rating.grade_color);
+          }
+          
+          if (scoreElement.length > 0) {
+            scoreElement.html(`
+              <div style="font-size: 0.75rem; line-height: 1.4;">
+                📊 Total: <strong>${data.summary.total_tasks}</strong> | 
+                ✅ Completed: <strong>${data.summary.completed_tasks}</strong> | 
+                ⏰ On-time: <strong>${data.summary.on_time_tasks}</strong>
+              </div>
+            `);
+          }
+        }
+      }
+
+      // Initialize filters
+      $('#searchInput, #statusFilter, #priorityFilter').on('change keyup', applyFilters);
+
+      // Initial setup
+      initializeSortable();
+      
+      // Load tasks immediately
+      loadTasks();
+      
+      // Update performance rating on page load
+      setTimeout(updatePerformanceRating, 1000);
+      
+      // Note: Auto-update disabled to prevent overriding HR's manual status settings
+      // Auto-update will only run when explicitly triggered by HR
+    });
+  } catch(e) {
+    console.error("JS Error:", e);
+    alert("JavaScript Error: " + e.message);
+  }
+  </script>
+</body>
+</html>

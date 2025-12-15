@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee KRA Rating System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #4e73df;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .role-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .role-hod {
+            background-color: #4e73df;
+            color: white;
+        }
+        
+        .role-hr {
+            background-color: #1cc88a;
+            color: white;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        label {
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .star-rating {
+            color: #ffc107;
+        }
+        
+        .star-rating .active {
+            color: #ffc107;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .btn-view {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .btn-edit {
+            background-color: #ffc107;
+            color: white;
+        }
+        
+        .btn-download {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-add {
+            background-color: #28a745;
+            color: white;
+            padding: 8px 15px;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .pagination {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .pagination button {
+            padding: 6px 12px;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .pagination button:hover {
+            background-color: #e9ecef;
+        }
+        
+        .pagination button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .entries {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding-left: 35px;
+            width: 250px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+        }
+        
+        /* Rating Form Styles */
+        .rating-form-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .rating-form {
+            background-color: white;
+            border-radius: 8px;
+            padding: 25px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .form-title {
+            font-size: 20px;
+            color: #2c3e50;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        
+        .employee-selection {
+            margin-bottom: 20px;
+        }
+        
+        .logged-in-employee {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        
+        .employee-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #4e73df;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .employee-info {
+            flex: 1;
+        }
+        
+        .employee-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .employee-role {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .selected-employee {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .selected-employee-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #4e73df;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .selected-employee-info div:first-child {
+            font-weight: 600;
+        }
+        
+        .selected-employee-info div:last-child {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .question-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .question-title {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .question-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .percentage-input {
+            width: 60px;
+            padding: 5px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .question-rating {
+            color: #ffc107;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .question-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-submit {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 20px;
+        }
+        
+        .btn-cancel {
+            background-color: #6c757d;
+            color: white;
+            padding: 10px 20px;
+        }
+        
+        .total-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 6px;
+        }
+        
+        .total-percentage {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .total-stars {
+            color: #ffc107;
+            font-size: 20px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 4px;
+            color: white;
+            background-color: #28a745;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 1100;
+        }
+        
+        .notification.error {
+            background-color: #dc3545;
+        }
+        
+        /* Select2 Custom Styles */
+        .select2-container--default .select2-selection--single {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            height: 38px;
+            line-height: 36px;
+        }
+        
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 36px;
+            padding-left: 12px;
+            color: #333;
+        }
+        
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 36px;
+        }
+        
+        .select2-container--default .select2-dropdown {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #4e73df;
+        }
+        
+        .select2-search__field {
+            border: 1px solid #ddd !important;
+            border-radius: 4px !important;
+            padding: 8px !important;
+        }
+        
+        @media (max-width: 992px) {
+            th, td {
+                padding: 8px 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .search-box input {
+                width: 200px;
+            }
+            
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .user-info {
+                margin-top: 10px;
+            }
+            
+            .rating-form {
+                width: 95%;
+                padding: 15px;
+            }
+            
+            .question-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .total-display {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Employee KRA Rating System</h1>
+        </header>
+        
+        <div class="controls">
+            <div class="filter-group">
+                <label for="month-filter">Filter by Month</label>
+                <select id="month-filter">
+                    <option value="all">All Months</option>
+                    <option value="2025-03_2025-04">2025-03_2025-04</option>
+                    <option value="2025-02_2025-03">2025-02_2025-03</option>
+                    <option value="2025-01_2025-02">2025-01_2025-02</option>
+                </select>
+            </div>
+            
+            <button class="btn btn-add" id="add-form-btn">
+                <i class="fas fa-plus"></i> Add Rating
+            </button>
+            
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Search employee...">
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sr.No.</th>
+                        <th>Month</th>
+                        <th>Employee</th>
+                        <th>Designation</th>
+                        <th>Self Rating</th>
+                        <th>HOD Rating</th>
+                        <th>HR Rating</th>
+                        <th>Final Rating</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="kra-data">
+                    <tr>
+                        <td>1</td>
+                        <td>2025-03_2025-04</td>
+                        <td>Alice Johnson</td>
+                        <td>Senior Developer</td>
+                        <td>
+                            <div class="star-rating">
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="far fa-star"></i>
+                                <span>(80%)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="star-rating">
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star-half-alt active"></i>
+                                <span>(90%)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="star-rating">
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <span>(100%)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="star-rating">
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <span>(100%)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <button class="btn btn-view"><i class="fas fa-eye"></i></button>
+                                <button class="btn btn-edit"><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-download"><i class="fas fa-file-pdf"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>2025-03_2025-04</td>
+                        <td>Bob Smith</td>
+                        <td>Developer</td>
+                        <td>
+                            <div class="star-rating">
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <span>(100%)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="star-rating">
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="far fa-star"></i>
+                                <span>(80%)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="star-rating">
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="far fa-star"></i>
+                                <span>(80%)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="star-rating">
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="fas fa-star active"></i>
+                                <i class="far fa-star"></i>
+                                <span>(80%)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <button class="btn btn-view"><i class="fas fa-eye"></i></button>
+                                <button class="btn btn-edit"><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-download"><i class="fas fa-file-pdf"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="table-footer">
+                <div class="entries">
+                    <span>Show</span>
+                    <select id="entries-select">
+                        <option value="2">2</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
+                    <span>entries</span>
+                </div>
+                
+                <div class="pagination-info">
+                    Showing 1 to 2 of 2 entries
+                </div>
+                
+                <div class="pagination">
+                    <button id="prev-btn" disabled>Previous</button>
+                    <button id="next-btn" disabled>Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Form Modal -->
+    <div class="rating-form-container" id="rating-form-modal">
+        <div class="rating-form">
+            <div class="form-header">
+                <h2 class="form-title">Employee Performance Rating Form</h2>
+                <button class="close-btn" id="close-form">&times;</button>
+            </div>
+            
+            <div class="employee-selection">
+                <label for="employee-select">Employee:</label>
+                <div class="logged-in-employee" id="logged-in-employee">
+                    <div class="employee-avatar" id="employee-avatar"></div>
+                    <div class="employee-info">
+                        <div class="employee-name" id="employee-name">Loading...</div>
+                        <div class="employee-role" id="employee-role">Loading...</div>
+                    </div>
+                </div>
+                <input type="hidden" id="employee-id" value="">
+            </div>
+            
+            <div class="selected-employee" style="display: none;">
+                <div class="selected-employee-avatar"></div>
+                <div class="selected-employee-info">
+                    <div></div>
+                    <div></div>
+                </div>
+            </div>
+            
+            <div class="questions-container" id="questions-container">
+                <div class="question-item">
+                    <div class="question-header">
+                        <div class="question-title">Question 1 Task Completion</div>
+                        <div class="question-controls">
+                            <span>Percentage: </span>
+                            <input type="number" class="percentage-input" min="0" max="100" value="0" data-id="1">
+                            <span>%</span>
+                        </div>
+                    </div>
+                    <div class="question-rating">
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <textarea class="question-input" placeholder="Enter your comments for Task Completion..."></textarea>
+                </div>
+                
+                <div class="question-item">
+                    <div class="question-header">
+                        <div class="question-title">Question 2: Quality of Work</div>
+                        <div class="question-controls">
+                            <span>Percentage: </span>
+                            <input type="number" class="percentage-input" min="0" max="100" value="0" data-id="2">
+                            <span>%</span>
+                        </div>
+                    </div>
+                    <div class="question-rating">
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <textarea class="question-input" placeholder="Enter your comments for Quality of Work..."></textarea>
+                </div>
+                
+                <div class="question-item">
+                    <div class="question-header">
+                        <div class="question-title">Question 3: Communication Skills</div>
+                        <div class="question-controls">
+                            <span>Percentage: </span>
+                            <input type="number" class="percentage-input" min="0" max="100" value="0" data-id="3">
+                            <span>%</span>
+                        </div>
+                    </div>
+                    <div class="question-rating">
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <textarea class="question-input" placeholder="Enter your comments for Communication Skills..."></textarea>
+                </div>
+                
+                <div class="question-item">
+                    <div class="question-header">
+                        <div class="question-title">Question 4: Team Collaboration</div>
+                        <div class="question-controls">
+                            <span>Percentage: </span>
+                            <input type="number" class="percentage-input" min="0" max="100" value="0" data-id="4">
+                            <span>%</span>
+                        </div>
+                    </div>
+                    <div class="question-rating">
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <textarea class="question-input" placeholder="Enter your comments for Team Collaboration..."></textarea>
+                </div>
+                
+                <div class="question-item">
+                    <div class="question-header">
+                        <div class="question-title">Question 5: Initiative & Innovation</div>
+                        <div class="question-controls">
+                            <span>Percentage: </span>
+                            <input type="number" class="percentage-input" min="0" max="100" value="0" data-id="5">
+                            <span>%</span>
+                        </div>
+                    </div>
+                    <div class="question-rating">
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <textarea class="question-input" placeholder="Enter your comments for Initiative & Innovation..."></textarea>
+                </div>
+            </div>
+            
+            <div class="total-display">
+                <div class="total-percentage" id="total-percentage">
+                    Average: 0%
+                </div>
+                <div class="total-stars" id="total-stars">
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-cancel" id="cancel-form">Cancel</button>
+                <button class="btn btn-submit" id="submit-form">Submit Rating</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Employee rating data
+            const ratingData = [
+                {
+                    id: 1,
+                    month: '2025-03_2025-04',
+                    employee: 'Alice Johnson',
+                    designation: 'Senior Developer',
+                    selfRating: 4,
+                    selfPercentage: '80%',
+                    hodRating: 4.5,
+                    hodPercentage: '90%',
+                    hrRating: 5,
+                    hrPercentage: '100%',
+                    finalRating: 5,
+                    finalPercentage: '100%'
+                },
+                {
+                    id: 2,
+                    month: '2025-03_2025-04',
+                    employee: 'Bob Smith',
+                    designation: 'Developer',
+                    selfRating: 5,
+                    selfPercentage: '100%',
+                    hodRating: 4,
+                    hodPercentage: '80%',
+                    hrRating: 4,
+                    hrPercentage: '80%',
+                    finalRating: 4,
+                    finalPercentage: '80%'
+                }
+            ];
+            
+            // Employee details for dropdown
+            let employees = [];
+            
+            // Rating form questions
+            const questions = [
+                { id: 1, title: "Task Completion", percentage: 0, comment: "" },
+                { id: 2, title: "Quality of Work", percentage: 0, comment: "" },
+                { id: 3, title: "Communication Skills", percentage: 0, comment: "" },
+                { id: 4, title: "Team Collaboration", percentage: 0, comment: "" },
+                { id: 5, title: "Initiative & Innovation", percentage: 0, comment: "" }
+            ];
+            
+            const tableBody = document.getElementById('kra-data');
+            const monthFilter = document.getElementById('month-filter');
+            const searchInput = document.getElementById('search-input');
+            const entriesSelect = document.getElementById('entries-select');
+            const paginationInfo = document.querySelector('.pagination-info');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            // Rating form elements
+            const addFormBtn = document.getElementById('add-form-btn');
+            const ratingFormModal = document.getElementById('rating-form-modal');
+            const closeFormBtn = document.getElementById('close-form');
+            const cancelFormBtn = document.getElementById('cancel-form');
+            const submitFormBtn = document.getElementById('submit-form');
+            const questionsContainer = document.getElementById('questions-container');
+            const totalPercentageEl = document.getElementById('total-percentage');
+            const totalStarsEl = document.getElementById('total-stars');
+            const employeeSelect = document.getElementById('employee-select');
+            const selectedEmployee = document.querySelector('.selected-employee');
+            const notification = document.getElementById('notification');
+            
+            let currentPage = 1;
+            let filteredData = [...ratingData];
+            let isEditing = false;
+            let currentEditId = null;
+            
+            // Load logged-in employee details
+            function loadLoggedInEmployee() {
+                // Get employee details from localStorage or session
+                const employeeId = localStorage.getItem('employeeId') || sessionStorage.getItem('employeeId');
+                const employeeName = localStorage.getItem('employeeName') || sessionStorage.getItem('employeeName');
+                const employeeRole = localStorage.getItem('employeeRole') || sessionStorage.getItem('employeeRole');
+                
+                if (employeeId && employeeName && employeeRole) {
+                    // Display logged-in employee
+                    displayLoggedInEmployee(employeeId, employeeName, employeeRole);
+                } else {
+                    // Fetch from server if not in localStorage
+                    fetchLoggedInEmployee();
+                }
+            }
+            
+            // Display logged-in employee in the form
+            function displayLoggedInEmployee(id, name, role) {
+                const avatarEl = document.getElementById('employee-avatar');
+                const nameEl = document.getElementById('employee-name');
+                const roleEl = document.getElementById('employee-role');
+                const hiddenInput = document.getElementById('employee-id');
+                
+                // Set avatar (first two letters of name)
+                const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+                avatarEl.textContent = initials;
+                
+                // Set name and role
+                nameEl.textContent = name;
+                roleEl.textContent = role;
+                
+                // Set hidden input value
+                hiddenInput.value = id;
+                
+                // Store in employees array for form submission
+                employees = [{
+                    id: id,
+                    name: name,
+                    role: role,
+                    avatar: initials
+                }];
+            }
+            
+            // Fetch logged-in employee from server
+            function fetchLoggedInEmployee() {
+                fetch('get_logged_in_employee.php')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success && data.employee) {
+                            const emp = data.employee;
+                            
+                            // Store in localStorage for future use
+                            localStorage.setItem('employeeId', emp.id);
+                            localStorage.setItem('employeeName', emp.name);
+                            localStorage.setItem('employeeRole', emp.role);
+                            
+                            // Display employee
+                            displayLoggedInEmployee(emp.id, emp.name, emp.role);
+                        } else {
+                            console.error('Failed to load employee:', data.message || 'Unknown error');
+                            // Fallback to sample data
+                            loadSampleEmployee();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading employee:', error);
+                        // Fallback to sample data
+                        loadSampleEmployee();
+                    });
+            }
+            
+            // Fallback function with sample data
+            function loadSampleEmployee() {
+                const sampleEmployee = {
+                    id: 'EMP2026',
+                    name: 'Alice Johnson',
+                    role: 'Senior Developer',
+                    avatar: 'AJ'
+                };
+                
+                displayLoggedInEmployee(sampleEmployee.id, sampleEmployee.name, sampleEmployee.role);
+            }
+            
+            // Initialize the table
+            function renderTable() {
+                const entries = parseInt(entriesSelect.value);
+                const startIndex = (currentPage - 1) * entries;
+                const endIndex = Math.min(startIndex + entries, filteredData.length);
+                
+                tableBody.innerHTML = '';
+                
+                if (filteredData.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="9" class="no-data">
+                                <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 15px;"></i>
+                                <div>No KRA data found</div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                filteredData.slice(startIndex, endIndex).forEach((item, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${startIndex + index + 1}</td>
+                        <td>${item.month}</td>
+                        <td>${item.employee}</td>
+                        <td>${item.designation}</td>
+                        <td>
+                            <div class="star-rating">
+                                ${getStarIcons(item.selfRating)}
+                                <span>(${item.selfPercentage})</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="star-rating">
+                                ${getStarIcons(item.hodRating)}
+                                <span>(${item.hodPercentage})</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="star-rating">
+                                ${getStarIcons(item.hrRating)}
+                                <span>(${item.hrPercentage})</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="star-rating">
+                                ${getStarIcons(item.finalRating)}
+                                <span>(${item.finalPercentage})</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <button class="btn btn-view" data-id="${item.id}"><i class="fas fa-eye"></i></button>
+                                <button class="btn btn-edit" data-id="${item.id}"><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-download" data-id="${item.id}"><i class="fas fa-file-pdf"></i></button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                // Add event listeners to action buttons
+                addActionListeners();
+                
+                // Update pagination info
+                updatePaginationInfo();
+            }
+            
+            // Get star icons HTML
+            function getStarIcons(rating) {
+                let html = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= Math.floor(rating)) {
+                        html += '<i class="fas fa-star active"></i>';
+                    } else if (i === Math.ceil(rating) && rating % 1 !== 0) {
+                        html += '<i class="fas fa-star-half-alt active"></i>';
+                    } else {
+                        html += '<i class="far fa-star"></i>';
+                    }
+                }
+                return html;
+            }
+            
+            // Update pagination information
+            function updatePaginationInfo() {
+                const entries = parseInt(entriesSelect.value);
+                const totalEntries = filteredData.length;
+                const totalPages = Math.ceil(totalEntries / entries);
+                const startIndex = totalEntries === 0 ? 0 : (currentPage - 1) * entries + 1;
+                const endIndex = Math.min(startIndex + entries - 1, totalEntries);
+                
+                paginationInfo.textContent = `Showing ${startIndex} to ${endIndex} of ${totalEntries} entries`;
+                
+                prevBtn.disabled = currentPage === 1;
+                nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+            }
+            
+            // Add event listeners to action buttons
+            function addActionListeners() {
+                // View buttons
+                document.querySelectorAll('.btn-view').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        const entry = ratingData.find(item => item.id === parseInt(id));
+                        
+                        if (entry) {
+                            alert(`Viewing details for ${entry.employee}'s KRA from ${entry.month}`);
+                        }
+                    });
+                });
+                
+                // Edit buttons
+                document.querySelectorAll('.btn-edit').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        const entry = ratingData.find(item => item.id === parseInt(id));
+                        
+                        if (entry) {
+                            isEditing = true;
+                            currentEditId = id;
+                            
+                            // Load the rating form with existing data
+                            showRatingForm();
+                            
+                            // Simulate loading employee data
+                            const employee = employees.find(emp => emp.name === entry.employee);
+                            if (employee) {
+                                $(employeeSelect).val(employee.id).trigger('change');
+                                
+                                // Show selected employee info
+                                const avatarEl = selectedEmployee.querySelector('.selected-employee-avatar');
+                                const infoEl = selectedEmployee.querySelector('.selected-employee-info');
+                                
+                                avatarEl.textContent = employee.avatar;
+                                infoEl.querySelector('div:first-child').textContent = employee.name;
+                                infoEl.querySelector('div:last-child').textContent = `${employee.role} - ${employee.department}`;
+                                
+                                selectedEmployee.style.display = 'flex';
+                            }
+                            
+                            // Simulate loading existing ratings
+                            questions.forEach(q => {
+                                const percentageInput = document.querySelector(`.percentage-input[data-id="${q.id}"]`);
+                                const textarea = document.querySelector(`.question-item:nth-child(${q.id}) .question-input`);
+                                
+                                // Set some example values for editing
+                                percentageInput.value = 80 + (q.id * 4);
+                                textarea.value = `Good performance in ${q.title.toLowerCase()}.`;
+                                
+                                // Update stars for this question
+                                updateQuestionStars(q.id, percentageInput.value);
+                            });
+                            
+                            // Update total average
+                            updateTotalAverage();
+                        }
+                    });
+                });
+                
+                // Download buttons
+                document.querySelectorAll('.btn-download').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        const entry = ratingData.find(item => item.id === parseInt(id));
+                        
+                        if (entry) {
+                            alert(`Downloading PDF for ${entry.employee}'s KRA from ${entry.month}`);
+                        }
+                    });
+                });
+            }
+            
+            // Show notification
+            function showNotification(message, isError = false) {
+                notification.textContent = message;
+                notification.className = isError ? 'notification error' : 'notification';
+                notification.style.display = 'block';
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+            
+            // Show rating form
+            function showRatingForm() {
+                ratingFormModal.style.display = 'flex';
+            }
+            
+            // Hide rating form
+            function hideRatingForm() {
+                ratingFormModal.style.display = 'none';
+                resetForm();
+            }
+            
+            // Reset form to initial state
+            function resetForm() {
+                isEditing = false;
+                currentEditId = null;
+                
+                                 // Reset employee selection (keep logged-in employee)
+                 // Employee selection is fixed, no need to reset
+                
+                // Reset all percentage inputs to 0
+                document.querySelectorAll('.percentage-input').forEach(input => {
+                    input.value = 0;
+                });
+                
+                // Reset all textareas
+                document.querySelectorAll('.question-input').forEach(textarea => {
+                    textarea.value = '';
+                });
+                
+                // Reset all star ratings
+                document.querySelectorAll('.question-rating').forEach(ratingEl => {
+                    ratingEl.innerHTML = `
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                    `;
+                });
+                
+                // Reset total average
+                totalPercentageEl.textContent = 'Average: 0%';
+                totalStarsEl.innerHTML = `
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                `;
+            }
+            
+            // Update question stars based on percentage
+            function updateQuestionStars(questionId, percentage) {
+                const rating = (percentage / 100) * 5;
+                const ratingEl = document.querySelector(`.question-item:nth-child(${questionId}) .question-rating`);
+                
+                ratingEl.innerHTML = getStarIcons(rating);
+            }
+            
+            // Update total average and stars
+            function updateTotalAverage() {
+                const percentageInputs = document.querySelectorAll('.percentage-input');
+                let total = 0;
+                
+                percentageInputs.forEach(input => {
+                    total += parseInt(input.value) || 0;
+                });
+                
+                const average = total / percentageInputs.length;
+                const averageRounded = Math.round(average * 100) / 100;
+                
+                totalPercentageEl.textContent = `Average: ${averageRounded}%`;
+                totalStarsEl.innerHTML = getStarIcons((averageRounded / 100) * 5);
+            }
+            
+            // Event listeners for form elements
+            function addFormEventListeners() {
+                // Percentage input change event
+                document.querySelectorAll('.percentage-input').forEach(input => {
+                    input.addEventListener('change', function() {
+                        const value = parseInt(this.value);
+                        
+                        // Validate input (0-100)
+                        if (isNaN(value) || value < 0) {
+                            this.value = 0;
+                        } else if (value > 100) {
+                            this.value = 100;
+                        }
+                        
+                        // Update question stars
+                        const questionId = this.getAttribute('data-id');
+                        updateQuestionStars(questionId, this.value);
+                        
+                        // Update total average
+                        updateTotalAverage();
+                    });
+                    
+                    input.addEventListener('input', function() {
+                        // Update total average in real-time
+                        updateTotalAverage();
+                    });
+                });
+                
+                                 // Employee selection is fixed - no change event needed
+                
+                                 // Form submission
+                 submitFormBtn.addEventListener('click', function() {
+                     const employeeId = document.getElementById('employee-id').value;
+                     
+                     if (!employeeId) {
+                         showNotification('Employee information not loaded. Please refresh the page.', true);
+                         return;
+                     }
+                    
+                    // Collect form data
+                    const formData = {
+                        employeeId: employeeId,
+                        month: '2025-03_2025-04', // This would normally be selected by the user
+                        questions: []
+                    };
+                    
+                    document.querySelectorAll('.question-item').forEach(item => {
+                        const id = item.querySelector('.percentage-input').getAttribute('data-id');
+                        const percentage = parseInt(item.querySelector('.percentage-input').value);
+                        const comment = item.querySelector('.question-input').value;
+                        
+                        formData.questions.push({
+                            id: id,
+                            percentage: percentage,
+                            comment: comment
+                        });
+                    });
+                    
+                    // Calculate average
+                    const total = formData.questions.reduce((sum, q) => sum + q.percentage, 0);
+                    const average = total / formData.questions.length;
+                    
+                    // Submit data (simulate AJAX call)
+                    simulateFormSubmission(formData, average);
+                });
+            }
+            
+            // Simulate form submission (replace with actual AJAX call)
+            function simulateFormSubmission(formData, average) {
+                // Show loading state
+                submitFormBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+                submitFormBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Add new entry to the table if not editing
+                    if (!isEditing) {
+                        const employee = employees.find(emp => emp.id === formData.employeeId);
+                        
+                        if (employee) {
+                            const newEntry = {
+                                id: ratingData.length + 1,
+                                month: formData.month,
+                                employee: employee.name,
+                                designation: employee.role,
+                                selfRating: (average / 100) * 5,
+                                selfPercentage: `${average}%`,
+                                hodRating: 0,
+                                hodPercentage: '0%',
+                                hrRating: 0,
+                                hrPercentage: '0%',
+                                finalRating: (average / 100) * 5,
+                                finalPercentage: `${average}%`
+                            };
+                            
+                            ratingData.push(newEntry);
+                        }
+                    }
+                    
+                    // Reset form and hide it
+                    hideRatingForm();
+                    
+                    // Show success message
+                    showNotification(`Rating ${isEditing ? 'updated' : 'submitted'} successfully!`);
+                    
+                    // Refresh table
+                    filterData();
+                    
+                    // Reset button state
+                    submitFormBtn.innerHTML = 'Submit Rating';
+                    submitFormBtn.disabled = false;
+                }, 1500);
+            }
+            
+            // Filter data based on search and month filter
+            function filterData() {
+                const monthValue = monthFilter.value;
+                const searchValue = searchInput.value.toLowerCase();
+                
+                filteredData = ratingData.filter(item => {
+                    const matchesMonth = monthValue === 'all' || item.month === monthValue;
+                    const matchesSearch = item.employee.toLowerCase().includes(searchValue) || 
+                                         item.designation.toLowerCase().includes(searchValue);
+                    
+                    return matchesMonth && matchesSearch;
+                });
+                
+                currentPage = 1;
+                renderTable();
+            }
+            
+            // Initialize the page
+            function init() {
+                // Render initial table
+                renderTable();
+                
+                                 // Load logged-in employee
+                 loadLoggedInEmployee();
+                
+                // Add form event listeners
+                addFormEventListeners();
+                
+                // Event listeners for filters and search
+                monthFilter.addEventListener('change', filterData);
+                searchInput.addEventListener('input', filterData);
+                entriesSelect.addEventListener('change', renderTable);
+                
+                // Pagination buttons
+                prevBtn.addEventListener('click', () => {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderTable();
+                    }
+                });
+                
+                nextBtn.addEventListener('click', () => {
+                    const entries = parseInt(entriesSelect.value);
+                    const totalPages = Math.ceil(filteredData.length / entries);
+                    
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        renderTable();
+                    }
+                });
+                
+                // Rating form buttons
+                addFormBtn.addEventListener('click', showRatingForm);
+                closeFormBtn.addEventListener('click', hideRatingForm);
+                cancelFormBtn.addEventListener('click', hideRatingForm);
+            }
+            
+            // Start the application
+            init();
+        });
+    </script>
+</body>
+</html>

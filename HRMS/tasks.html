@@ -1,0 +1,3355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRMS | Task Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="responsive.css">
+  <style>
+    :root {
+      --primary-color: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #e0e7ff;
+      --secondary-color: #64748b;
+      --secondary-light: #f1f5f9;
+      --success-color: #10b981;
+      --success-light: #d1fae5;
+      --danger-color: #ef4444;
+      --danger-light: #fee2e2;
+      --warning-color: #f59e0b;
+      --warning-light: #fef3c7;
+      --info-color: #0ea5e9;
+      --info-light: #e0f2fe;
+      --border-radius: 8px;
+      --box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      --box-shadow-hover: 0 4px 6px rgba(0,0,0,0.1);
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      line-height: 1.5;
+      padding: 1.5rem;
+    }
+    
+    /* Header */
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .page-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin: 0;
+    }
+    
+    .page-title i {
+      font-size: 1.5rem;
+      color: var(--primary-color);
+      background: var(--primary-light);
+      padding: 0.5rem;
+      border-radius: 50%;
+      width: 2.5rem;
+      height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* Buttons */
+    .btn {
+      border-radius: var(--border-radius);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      border-width: 1px;
+      border-style: solid;
+    }
+    
+    .btn-primary {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+      box-shadow: 0 1px 2px rgba(79, 70, 229, 0.1);
+    }
+    
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--box-shadow-hover);
+    }
+    
+    .btn-outline-primary {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+    
+    .btn-outline-primary:hover {
+      background-color: var(--primary-light);
+    }
+    
+    .btn-sm {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8125rem;
+    }
+    
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      box-shadow: var(--box-shadow);
+      border-left: 3px solid;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--box-shadow-hover);
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 30px;
+      height: 30px;
+      opacity: 0.1;
+      background: currentColor;
+      border-radius: 0 0 0 100%;
+    }
+    
+    .stat-card.total { border-color: var(--primary-color); color: var(--primary-color); background: white; }
+    .stat-card.completed { border-color: var(--success-color); color: var(--success-color); background: white; }
+    .stat-card.progress { border-color: var(--warning-color); color: var(--warning-color); background: white; }
+    .stat-card.pending { border-color: var(--danger-color); color: var(--danger-color); background: white; }
+    
+    .stat-label {
+      font-size: 0.8125rem;
+      color: var(--secondary-color);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .stat-label i {
+      font-size: 1rem;
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+    }
+    
+    /* Progress Bar */
+    .progress-container {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      box-shadow: var(--box-shadow);
+      margin-bottom: 1.5rem;
+    }
+    
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.8125rem;
+      color: #334155;
+      font-weight: 500;
+    }
+    
+    .progress {
+      height: 6px;
+      border-radius: 3px;
+      background-color: #e2e8f0;
+    }
+    
+    .progress-bar {
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+    
+    /* Filters */
+    .filters-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      background: white;
+      padding: 1rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+    }
+    
+    .filter-group {
+      flex: 1;
+      min-width: 180px;
+    }
+    
+    .filter-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: #334155;
+      display: block;
+    }
+    
+    /* Kanban Board */
+    .kanban-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .kanban-column {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      box-shadow: var(--box-shadow);
+      transition: var(--transition);
+    }
+    
+    .kanban-column:hover {
+      box-shadow: var(--box-shadow-hover);
+    }
+    
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .column-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .column-title i {
+      font-size: 0.75rem;
+    }
+    
+    .column-count {
+      background: var(--secondary-light);
+      color: var(--secondary-color);
+      border-radius: 50px;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .task-list {
+      min-height: 100px;
+      padding: 0.5rem;
+    }
+    
+    /* Task Cards */
+    .task-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      cursor: grab;
+      transition: var(--transition);
+      box-shadow: var(--box-shadow);
+      position: relative;
+    }
+    
+    .task-card:hover {
+      border-color: var(--primary-color);
+      box-shadow: 0 4px 6px rgba(79, 70, 229, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .task-card.dragging {
+      opacity: 0.8;
+      transform: rotate(2deg);
+      box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+    }
+    
+    .task-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      border-radius: var(--border-radius) 0 0 var(--border-radius);
+    }
+    
+    .task-card.priority-low::before { background: var(--info-color); }
+    .task-card.priority-medium::before { background: var(--warning-color); }
+    .task-card.priority-high::before { background: var(--danger-color); }
+    
+    .task-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .task-title i {
+      font-size: 0.8125rem;
+      color: var(--secondary-color);
+    }
+    
+    .task-description {
+      font-size: 0.8125rem;
+      color: var(--secondary-color);
+      margin-bottom: 0.75rem;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .task-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    
+    .task-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .task-priority {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 50px;
+      text-transform: capitalize;
+      gap: 0.375rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    
+    .priority-low { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+    .priority-medium { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .priority-high { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    
+    .task-due {
+      font-size: 0.8125rem;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.5rem;
+      background: #f8fafc;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      transition: var(--transition);
+    }
+    
+    .task-due.overdue {
+      color: #dc2626;
+      font-weight: 500;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    
+    .task-dates {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      margin-top: 0.5rem;
+    }
+    
+    .task-date-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: #475569;
+      padding: 0.375rem 0.5rem;
+      background: #f8fafc;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      transition: var(--transition);
+    }
+    
+    .task-date-item:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .task-date-item i {
+      color: #64748b;
+      font-size: 0.6875rem;
+      width: 14px;
+      text-align: center;
+    }
+    
+    .task-date-item.in-progress {
+      background: #f0f9ff;
+      border-color: #0ea5e9;
+      color: #0369a1;
+    }
+    
+    .task-date-item.in-progress i {
+      color: #0ea5e9;
+    }
+    
+    /* Employee search and preview styling */
+    #assignedToTasksPreview {
+      background-color: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 0.375rem;
+      padding: 0.5rem;
+      margin-top: 0.5rem;
+      font-size: 0.8125rem;
+    }
+    
+    #assignedToTasksPreview ul {
+      margin-bottom: 0;
+      padding-left: 1rem;
+    }
+    
+    #assignedToTasksPreview li {
+      margin-bottom: 0.25rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid #e9ecef;
+    }
+    
+    #assignedToTasksPreview li:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+      background-color: var(--primary-color);
+    }
+    
+    .select2-container--default .select2-selection--single {
+      border: 1px solid #ced4da;
+      border-radius: var(--border-radius);
+    }
+    
+    .select2-container--default .select2-selection--single:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25);
+    }
+    
+    .task-assignee {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      transition: var(--transition);
+    }
+    
+    .task-assignee:hover {
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .assignee-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+      border: 2px solid white;
+    }
+    
+    .assignee-info {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .assignee-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0.125rem;
+    }
+    
+    .assignee-email {
+      font-size: 0.75rem;
+      color: var(--secondary-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .task-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      justify-content: flex-end;
+    }
+    
+    .task-actions .btn {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.6875rem;
+      border-radius: 50px;
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--secondary-color);
+    }
+    
+    .empty-state i {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+      color: #cbd5e1;
+    }
+    
+    .empty-state p {
+      margin-bottom: 0;
+      font-size: 0.875rem;
+    }
+    
+    /* Modals */
+    .modal-content {
+      border-radius: var(--border-radius);
+      border: none;
+      box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+    }
+    
+    .modal-header {
+      background: var(--primary-color);
+      color: white;
+      border-radius: var(--border-radius) var(--border-radius) 0 0 !important;
+      padding: 1rem;
+    }
+    
+    .modal-header .btn-close {
+      filter: invert(1);
+      opacity: 0.8;
+    }
+    
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .modal-body {
+      padding: 1.25rem;
+    }
+    
+    .modal-footer {
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid #e2e8f0;
+    }
+    
+    /* Form Elements */
+    .form-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: #334155;
+    }
+    
+    .form-control, .form-select, .select2-selection {
+      border-radius: var(--border-radius) !important;
+      padding: 0.5rem 0.75rem !important;
+      font-size: 0.8125rem;
+      border: 1px solid #e2e8f0 !important;
+      transition: var(--transition);
+      height: 38px !important;
+    }
+    
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary-color) !important;
+      box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.1) !important;
+    }
+    
+    .select2-container--default .select2-selection--single {
+      height: 38px !important;
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+      line-height: 36px !important;
+      padding-left: 12px !important;
+      padding-right: 20px !important;
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__placeholder {
+      color: #6b7280 !important;
+      line-height: 36px !important;
+    }
+    
+    .select2-container--default .select2-selection--multiple {
+      min-height: auto !important;
+    }
+    
+    .flatpickr-input {
+      background: white !important;
+    }
+    
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1100;
+    }
+    
+    .toast {
+      border-radius: var(--border-radius) !important;
+      font-size: 0.8125rem;
+      border: none;
+      box-shadow: var(--box-shadow-hover);
+    }
+    
+    .toast-body {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    
+    /* Custom style for blacked out names in assign to */
+    .assignee-black {
+      color: #1e293b !important;
+      font-weight: 600;
+    }
+    
+    /* Custom style for showing employee's tasks in select2 dropdown */
+    .select2-results__option .emp-tasks-list {
+      display: block;
+      font-size: 0.75em;
+      color: #64748b;
+      margin-top: 0.25em;
+      margin-left: 2em;
+    }
+    
+    /* Avatar in select2 dropdown */
+    .select2-employee-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85em;
+      font-weight: 600;
+      margin-right: 0.5em;
+      vertical-align: middle;
+    }
+    
+    .select2-employee-info {
+      display: inline-block;
+      vertical-align: middle;
+    }
+    
+    .select2-employee-name {
+      font-weight: 600;
+      color: #1e293b;
+      font-size: 0.9em;
+      display: block;
+    }
+    
+    .select2-employee-email {
+      font-size: 0.8em;
+      color: #64748b;
+      display: block;
+    }
+    
+    .select2-employee-tasks {
+      font-size: 0.75em;
+      color: #64748b;
+      margin-top: 2px;
+      margin-left: 2em;
+    }
+    
+    .select2-results__option--highlighted .select2-employee-avatar {
+      background: var(--primary-hover);
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      
+      .filters-row {
+        gap: 0.75rem;
+      }
+      
+      .kanban-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      body {
+        padding: 0.75rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .header-container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+      
+      .page-title {
+        font-size: 1.2rem;
+      }
+      
+      .page-title i {
+        font-size: 1.3rem;
+        width: 2.2rem;
+        height: 2.2rem;
+      }
+    }
+    
+    /* Hover effects for better interactivity */
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+    
+    /* Back button hover effect */
+    .btn-outline-secondary:hover {
+      background-color: var(--primary-color) !important;
+      border-color: var(--primary-color) !important;
+      color: white !important;
+    }
+    
+    /* Reasons History Styling */
+    .reasons-history {
+      max-height: 300px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 0;
+      border-radius: 8px;
+    }
+    
+    .reasons-history .alert {
+      border-left: 4px solid #17a2b8;
+      position: relative;
+      margin-bottom: 0.75rem;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      border: 1px solid #e3f2fd;
+      background-color: #f8f9fa;
+      padding: 1rem;
+    }
+    
+    .reasons-history .alert.border-primary {
+      border-left-color: #007bff;
+      background-color: #e3f2fd;
+      border-color: #bbdefb;
+    }
+    
+    .reasons-history .alert p {
+      margin-bottom: 0.5rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    
+    .reasons-history .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    
+    .reasons-history .text-muted {
+      font-size: 0.8rem;
+      color: #6c757d !important;
+    }
+    
+    .reasons-history .d-flex {
+      gap: 0.5rem;
+    }
+    
+    /* Ensure modal content doesn't overflow */
+    .modal-body {
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+      background-color: var(--primary-light);
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+    }
+    
+    .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+      color: var(--primary-color);
+      margin-right: 0.25rem;
+    }
+    
+    /* Badge styles */
+    .badge {
+      font-weight: 500;
+      padding: 0.35em 0.65em;
+      font-size: 0.6875rem;
+    }
+    
+    /* Input group styles */
+    .input-group-text {
+      background-color: #f8fafc;
+      font-size: 0.8125rem;
+    }
+    
+    /* Custom scrollbar for task lists */
+    .task-list {
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+    
+    .task-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .task-list::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+    
+    .task-list::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+    }
+    
+    .task-list::-webkit-scrollbar-thumb:hover {
+      background: #a8a8a8;
+    }
+    
+    /* Status indicator dots */
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    
+    .status-dot.pending { background-color: var(--danger-color); }
+    .status-dot.progress { background-color: var(--warning-color); }
+    .status-dot.completed { background-color: var(--success-color); }
+/* Overdue Task Styling */
+/* Add this at the end of your existing CSS */
+.task-card.overdue {
+  background-color: #fff5f5;
+  border-left: 3px solid #ef4444;
+  animation: pulseOverdue 2s infinite;
+}
+
+@keyframes pulseOverdue {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.1); }
+  70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.task-due.overdue {
+  color: #ef4444;
+  font-weight: 500;
+}
+  </style>
+</head>
+<body>
+
+  <div class="header-container">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <button class="btn btn-outline-secondary" onclick="window.location.href='dashboard.html'" title="Back to Dashboard">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+    <h1 class="page-title">
+      <i class="fas fa-tasks"></i> Task Management
+    </h1>
+    </div>
+    <div>
+      <button class="btn btn-success me-2" id="importExcelBtn">
+        <i class="fas fa-file-upload"></i> Import Tasks
+      </button>
+      <button class="btn btn-outline-secondary me-2" id="exportExcelBtn">
+        <i class="fas fa-file-excel"></i> Export
+      </button>
+      <!-- <button class="btn btn-warning me-2" onclick="triggerAutoUpdate()">
+        <i class="fas fa-sync-alt me-1"></i> Auto Update Status
+      </button> -->
+      <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#taskModal">
+        <i class="fas fa-plus me-1"></i> New Task
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card total fade-in" style="animation-delay: 0.1s">
+      <div class="stat-label">
+        <i class="fas fa-list"></i> Total Tasks
+      </div>
+      <h3 class="stat-value" id="totalCount">0</h3>
+    </div>
+    <div class="stat-card completed fade-in" style="animation-delay: 0.2s">
+      <div class="stat-label">
+        <i class="fas fa-check-circle"></i> Completed
+      </div>
+      <h3 class="stat-value" id="completedCount">0</h3>
+    </div>
+    <div class="stat-card progress fade-in" style="animation-delay: 0.3s">
+      <div class="stat-label">
+        <i class="fas fa-spinner"></i> In Progress
+      </div>
+      <h3 class="stat-value" id="progressCount">0</h3>
+    </div>
+    <div class="stat-card pending fade-in" style="animation-delay: 0.4s">
+      <div class="stat-label">
+        <i class="fas fa-clock"></i> Pending
+      </div>
+      <h3 class="stat-value" id="pendingCount">0</h3>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-row fade-in" style="animation-delay: 0.6s">
+    <div class="filter-group">
+      <label for="searchInput" class="filter-label">Search</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="fas fa-search"></i></span>
+        <input type="text" id="searchInput" class="form-control" placeholder="Search tasks...">
+      </div>
+    </div>
+    <div class="filter-group">
+      <label for="statusFilter" class="filter-label">Status</label>
+      <select id="statusFilter" class="form-select">
+        <option value="">All Status</option>
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+        <!-- <option value="Cancel">Cancel</option> -->
+        <option value="Not Important">Not Important</option>
+        <option value="Required team for make in House">Required team for make in House</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="priorityFilter" class="filter-label">Priority</label>
+      <select id="priorityFilter" class="form-select">
+        <option value="">All Priorities</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="departmentFilter" class="filter-label">Department</label>
+      <select id="departmentFilter" class="form-select">
+        <option value="">All Departments</option>
+        <option value="HSM">HSM</option>
+        <option value="HBM">HBM</option>
+        <option value="SMS">SMS</option>
+        <option value="PTM">PTM</option>
+        <option value="HR">HR</option>
+        <option value="MARKETING">MARKETING</option>
+        <option value="ADMINISTRATION">ADMINISTRATION</option>
+        <option value="QUALITY LAB">QUALITY LAB</option>
+        <option value="Store and Purchase">Store and Purchase</option>
+        <option value="Civil">Civil</option>
+        <option value="Account">Account</option>
+        <option value="Research and Development">Research and Development</option>
+        <option value="IT">IT</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Kanban Board -->
+  <div class="kanban-container">
+    <!-- Pending Column -->
+    <div class="kanban-column fade-in" style="animation-delay: 0.7s">
+      <div class="column-header">
+        <h3 class="column-title">
+          <span class="status-dot pending"></span> Pending
+        </h3>
+        <span class="column-count" id="pendingCountBadge">0</span>
+      </div>
+      <div id="pendingTasks" class="task-list" data-status="Pending">
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <p>No pending tasks</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- In Progress Column -->
+    <div class="kanban-column fade-in" style="animation-delay: 0.8s">
+      <div class="column-header">
+        <h3 class="column-title">
+          <span class="status-dot progress"></span> In Progress
+        </h3>
+        <span class="column-count" id="progressCountBadge">0</span>
+      </div>
+      <div id="progressTasks" class="task-list" data-status="In Progress">
+        <div class="empty-state">
+          <i class="fas fa-spinner"></i>
+          <p>No tasks in progress</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed Column -->
+    <div class="kanban-column fade-in" style="animation-delay: 0.9s">
+      <div class="column-header">
+        <h3 class="column-title">
+          <span class="status-dot completed"></span> Completed
+        </h3>
+        <span class="column-count" id="completedCountBadge">0</span>
+      </div>
+      <div id="completedTasks" class="task-list" data-status="Completed">
+        <div class="empty-state">
+          <i class="fas fa-check-circle"></i>
+          <p>No completed tasks</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal fade" id="taskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="fas fa-tasks me-1"></i> <span id="modalTitle">New Task</span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" tabindex="0"></button>
+        </div>
+        <form id="taskForm">
+          <div class="modal-body p-3">
+            <input type="hidden" id="taskId">
+            <div class="row g-3">
+              <div class="col-md-12">
+                <label for="title" class="form-label">Task Title</label>
+                <input type="text" class="form-control" id="title" placeholder="Enter task title" required>
+              </div>
+              <div class="col-md-12">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control" id="description" rows="3" placeholder="Enter task description" required></textarea>
+              </div>
+              <div class="col-md-6">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" id="status" required>
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancel">Cancel</option>
+                  <option value="Not Important">Not Important</option>
+                  <option value="Required team for make in House">Required team for make in House</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="priority" class="form-label">Priority</label>
+                <select class="form-select" id="priority" required>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="assigned_to" class="form-label">Assign To (HODs & Employees)</label>
+                <select class="form-select select2" id="assigned_to" multiple required>
+                  <!-- Will be populated dynamically with HODs and Employees -->
+                </select>
+                <div id="assignedToTasksPreview" style="margin-top: 0.5em;"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="department" class="form-label">Department</label>
+                <select id="department" class="form-select select2" multiple required>
+                  <option value="HSM">HSM</option>
+                  <option value="HBM">HBM</option>
+                  <option value="SMS">SMS</option>
+                  <option value="PTM">PTM</option>
+                  <option value="HR">HR</option>
+                  <option value="MARKETING">MARKETING</option>
+                  <option value="ADMINISTRATION">ADMINISTRATION</option>
+                  <option value="QUALITY LAB">QUALITY LAB</option>
+                  <option value="Store and Purchase">Store and Purchase</option>
+                  <option value="Civil">Civil</option>
+                  <option value="Account">Account</option>
+                  <option value="Research and Development">Research and Development</option>
+                  <option value="IT">IT</option>
+                  <option value="Director">Director</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="from_date" class="form-label">Assignment Date</label>
+                <input type="text" class="form-control flatpickr" id="from_date" placeholder="Select assignment date" required>
+              </div>
+                             <div class="col-md-6">
+                 <label for="in_progress_date" class="form-label">In Progress Date</label>
+                 <input type="text" class="form-control flatpickr" id="in_progress_date" placeholder="Select in progress date">
+                 <small class="text-muted">Optional: If filled, Due Date must be after this date</small>
+               </div>
+              <div class="col-md-6">
+                <label for="due_date" class="form-label">Due Date</label>
+                <input type="text" class="form-control flatpickr" id="due_date" placeholder="Select date" required>
+              </div>
+              <div class="col-12">
+                <label for="task_attachments" class="form-label">Task Attachments / File Upload</label>
+                <input type="file" class="form-control" id="task_attachments" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.txt">
+                <small class="text-muted">You can upload multiple files (PDF, DOC, XLS, Images, TXT)</small>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer px-3 py-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="submitBtn">
+              <span id="submitBtnText">Create</span>
+              <span class="spinner-border spinner-border-sm d-none" id="submitSpinner" role="status" aria-hidden="true"></span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Task Detail Modal -->
+  <div class="modal fade" id="taskDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content shadow-lg border-0">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="fas fa-clipboard-list me-2"></i> Task Details
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4" id="taskDetailContent" style="background-color: #f8fafc;">
+          <!-- Will be populated from JS -->
+        </div>
+        <div class="modal-footer bg-light px-4 py-3 border-top">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times me-1"></i> Close
+          </button>
+          <button type="button" class="btn btn-primary" id="editTaskBtn">
+            <i class="fas fa-edit me-1"></i> Edit Task
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Excel Modal -->
+  <div class="modal fade" id="importExcelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="fas fa-file-upload me-1"></i> Import Tasks from Excel
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Excel File Format:</strong><br>
+            First row should contain headers: <code>Task Title, Description, Status, Priority, Assign To (HODs & Employees), Department, Assignment Date, In Progress Date, Due Date, Task Attachments</code><br>
+            <small class="text-muted">Note: "Assign To" can contain single name or comma-separated names for multiple employees (Group Task). Use employee/HOD names as they appear in the system.</small>
+          </div>
+          
+          <div class="mb-3">
+            <label for="excelFile" class="form-label">Select Excel File</label>
+            <input type="file" class="form-control" id="excelFile" accept=".xlsx,.xls" required>
+            <small class="text-muted">Supported formats: .xlsx, .xls</small>
+          </div>
+          
+          <div id="importProgress" class="d-none">
+            <div class="progress mb-3">
+              <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" id="progressBar"></div>
+            </div>
+            <div class="text-center" id="progressText">Uploading and processing...</div>
+          </div>
+          
+          <div id="importResult" class="d-none">
+            <div class="alert alert-success">
+              <i class="fas fa-check-circle me-2"></i>
+              <strong>Success!</strong> <span id="successCount">0</span> tasks imported successfully.
+            </div>
+            <div class="alert alert-danger d-none" id="errorDetails">
+              <strong>Errors:</strong> <span id="errorText"></span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-success" id="importBtn">
+            <i class="fas fa-upload me-1"></i> Import Tasks
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container">
+    <div class="toast align-items-center text-white bg-success" id="successToast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">
+          <i class="fas fa-check-circle me-2"></i>
+          <span id="toastMessage">Task created successfully!</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    $(document).ready(function() {
+      // --- Automatic Reminder System - Run in background ---
+      // Check and send reminders when page loads (silently in background)
+      setTimeout(function() {
+        fetch('send_task_reminders.php')
+          .then(response => response.text())
+          .then(data => {
+            // Reminders sent silently - no user notification needed
+            console.log('Task reminders checked and sent automatically');
+          })
+          .catch(error => {
+            // Silently handle errors - don't disturb user
+            console.log('Reminder check completed');
+          });
+      }, 2000); // Wait 2 seconds after page load to not slow down initial render
+
+      // --- Store all tasks and employees for fast lookup ---
+      let allTasksCache = [];
+      let employeesCache = null;
+
+      // Helper: get initials from name
+      function getInitials(name) {
+        if (!name) return '';
+        return name.split(' ').map(n => n[0]).join('').toUpperCase();
+      }
+
+      // Custom Select2 for "Assign To" - Using HODs and Employees
+      function initializeAssignedToDropdown() {
+        // Don't refresh if form is submitting
+        if (isFormSubmitting) {
+          console.log('⏸️ Skipping dropdown refresh - form is submitting');
+          return Promise.resolve();
+        }
+        
+        console.log('🔄 Refreshing HODs and Employees dropdown...');
+        
+        // Clear cache to force fresh data
+        employeesCache = null;
+        
+        // Return a promise so we can wait for it to complete
+        return fetch('get_hods_list.php?t=' + Date.now())
+          .then(response => {
+            console.log('📡 HODs and Employees API response status:', response.status);
+            if (!response.ok) {
+              throw new Error('Network response was not ok: ' + response.status);
+            }
+            return response.json();
+          })
+          .then(data => {
+            console.log('📋 HODs and Employees API data received:', data);
+            if (data && data.success && data.hods && Array.isArray(data.hods) && data.hods.length > 0) {
+              console.log('✅ Found', data.hods.length, 'HODs and Employees');
+              
+              // Clear existing options
+              $('#assigned_to').empty();
+              
+              // Add HOD and Employee options with department data
+              data.hods.forEach(hod => {
+                console.log('➕ Adding HOD/Employee:', hod.display_text, '(ID:', hod.id, ', Department:', hod.department, ')');
+                const option = new Option(hod.display_text, hod.id);
+                option.setAttribute('data-department', hod.department || '');
+                option.setAttribute('data-name', hod.name || '');
+                option.setAttribute('data-email', hod.username || '');
+                $('#assigned_to').append(option);
+                
+                // Debug: Log each option being added
+                console.log('  - Option added: Value=' + hod.id + ', Text=' + hod.display_text);
+              });
+              
+              // Initialize Select2
+              $('#assigned_to').select2({
+                placeholder: "Select HODs",
+                width: '100%',
+                dropdownParent: $('#taskModal'),
+                allowClear: true,
+                multiple: true
+              });
+              
+              // Initialize Select2 for department dropdown if not already initialized
+              if (!$('#department').hasClass('select2-hidden-accessible')) {
+                $('#department').select2({
+                  placeholder: "Select Department(s)",
+                  width: '100%',
+                  dropdownParent: $('#taskModal'),
+                  allowClear: true,
+                  multiple: true
+                });
+              }
+              
+              // Cache the HODs and Employees data
+              employeesCache = data.hods;
+              console.log('✅ HODs and Employees dropdown refreshed successfully');
+              return true; // Indicate success
+            } else {
+              console.log('⚠️ No HODs or Employees found in API response');
+              // If no HODs or Employees, show message
+              $('#assigned_to').empty().append(new Option('No HODs or Employees available', ''));
+              $('#assigned_to').select2({
+                placeholder: "No HODs or Employees found",
+                width: '100%',
+                dropdownParent: $('#taskModal'),
+                allowClear: true,
+                multiple: true
+              });
+              return false; // Indicate no HODs found
+            }
+          })
+          .catch(error => {
+            console.error('❌ Error loading HODs and Employees:', error);
+            $('#assigned_to').empty().append(new Option('Error loading HODs and Employees', ''));
+            $('#assigned_to').select2({
+              placeholder: "Error loading HODs and Employees",
+              width: '100%',
+              dropdownParent: $('#taskModal'),
+              allowClear: true,
+              multiple: true
+            });
+            throw error; // Re-throw error
+          });
+      }
+      
+      // Prevent dropdown refresh during form submission
+      let isFormSubmitting = false;
+      
+      // Initialize the dropdown
+      initializeAssignedToDropdown();
+      
+      // Add event listener to refresh dropdown when modal opens for NEW task only
+      $('#taskModal').on('show.bs.modal', function() {
+        // Initialize department Select2 if not already initialized
+        if (!$('#department').hasClass('select2-hidden-accessible')) {
+          $('#department').select2({
+            placeholder: "Select Department(s)",
+            width: '100%',
+            dropdownParent: $('#taskModal'),
+            allowClear: true,
+            multiple: true
+          });
+        }
+        
+        // Only refresh if it's a new task (not edit mode)
+        if ($('#taskId').val() === '') {
+          // Don't refresh if dropdown already has options
+          if ($('#assigned_to option').length === 0) {
+            initializeAssignedToDropdown();
+          }
+        }
+      });
+
+      $('.flatpickr').flatpickr({
+        dateFormat: "Y-m-d",
+        minDate: "today"
+      });
+
+      // Initialize from_date with different settings (can be past date)
+      $('#from_date').flatpickr({
+        dateFormat: "Y-m-d",
+        defaultDate: "today"
+      });
+
+      // Initialize in_progress_date picker
+      $('#in_progress_date').flatpickr({
+        dateFormat: "Y-m-d",
+        minDate: "today"
+      });
+
+      // Initialize due_date picker with dynamic minDate
+      $('#due_date').flatpickr({
+        dateFormat: "Y-m-d",
+        minDate: "today"
+      });
+
+      // Add dynamic validation for due_date based on in_progress_date
+      $('#in_progress_date').on('change', function() {
+        const inProgressDate = $(this).val();
+        if (inProgressDate) {
+          // Update due_date minDate to be after in_progress_date
+          $('#due_date').flatpickr({
+            dateFormat: "Y-m-d",
+            minDate: inProgressDate
+          });
+        } else {
+          // Reset due_date minDate to today if in_progress_date is cleared
+          $('#due_date').flatpickr({
+            dateFormat: "Y-m-d",
+            minDate: "today"
+          });
+        }
+      });
+
+      // Initialize toast
+      const toast = new bootstrap.Toast(document.getElementById('successToast'));
+
+      // Initialize modals
+      const taskModal = new bootstrap.Modal(document.getElementById('taskModal'));
+      const taskDetailModal = new bootstrap.Modal(document.getElementById('taskDetailModal'));
+
+      // Fetch employees only once and cache
+      function fetchEmployees() {
+        if (employeesCache && Array.isArray(employeesCache)) {
+          return $.Deferred().resolve(employeesCache).promise();
+        }
+        return $.ajax({
+          url: 'get_employees.php',
+          method: 'GET',
+          dataType: 'json'
+        }).done(function(data) {
+          console.log('Employees data received:', data);
+          
+          // Handle both array and object response formats
+          let employees = [];
+          if (Array.isArray(data)) {
+            employees = data;
+          } else if (data && data.employees && Array.isArray(data.employees)) {
+            employees = data.employees;
+          } else if (data && data.error) {
+            console.error('Employees API error:', data.error);
+            employeesCache = [];
+            // Show user-friendly error message
+            alert('Error loading employees: ' + data.error);
+            return;
+          } else {
+            console.error('Invalid employees data received:', data);
+            employeesCache = [];
+            return;
+          }
+          
+          employeesCache = employees;
+        }).fail(function(xhr, status, error) {
+          console.error('Error fetching employees:', error);
+          console.error('Response text:', xhr.responseText);
+          employeesCache = [];
+        });
+      }
+
+      // Fetch all tasks
+      function fetchTasks() {
+        return $.ajax({
+          url: 'get_tasks.php',
+          method: 'GET',
+          dataType: 'json'
+        }).done(function(data) {
+          console.log('Tasks data received:', data);
+          if (!Array.isArray(data)) {
+            console.error('Invalid tasks data received:', data);
+            return [];
+          }
+        }).fail(function(xhr, status, error) {
+          console.error('Error fetching tasks:', error);
+          console.error('Response text:', xhr.responseText);
+          console.error('Status:', status);
+          return [];
+        });
+      }
+
+      // Fetch single task
+      function fetchTask(id) {
+        return $.ajax({
+          url: 'get_tasks.php',
+          method: 'GET',
+          dataType: 'json',
+          data: { id: id }
+        });
+      }
+
+
+      // Initialize department filter dropdown
+      function initializeDepartmentFilter() {
+        // Department filter is now a simple form-select like Priority dropdown
+        // No special initialization needed
+      }
+
+      // Drag and drop
+      function initializeSortable() {
+        ['pendingTasks', 'progressTasks', 'completedTasks'].forEach(function(listId) {
+          new Sortable(document.getElementById(listId), {
+            group: 'tasks',
+            animation: 150,
+            ghostClass: 'dragging',
+            onEnd: function(evt) {
+              updateTaskStatus(evt.item.dataset.taskId, evt.to.dataset.status);
+            }
+          });
+        });
+      }
+
+      // Update task status
+      function updateTaskStatus(taskId, newStatus) {
+        $.post('update_task_status.php', {
+          id: taskId,
+          status: newStatus
+        }, function(response) {
+          if (response.success) {
+            showToast('Task status updated!');
+            
+            // Update Performance Rating for the assigned employee
+            // First get the task details to find the assigned employee
+            $.get('get_task_details.php', { id: taskId }, function(taskResponse) {
+              if (taskResponse.success && taskResponse.task && taskResponse.task.assigned_to) {
+                const employeeId = taskResponse.task.assigned_to;
+                updateEmployeePerformanceRating(employeeId);
+              }
+            }, 'json');
+            
+            loadTasks(); // Refresh the task list
+          } else {
+            showToast('Failed: ' + (response.error || 'Unknown error'));
+          }
+        }, 'json').fail(function() {
+          showToast('Network error - please try again');
+        });
+      }
+
+      // Toast
+      function showToast(message) {
+        $('#toastMessage').text(message);
+        toast.show();
+      }
+
+      // Format date
+      function getStatusBadgeClass(status) {
+        switch (status) {
+          case 'Pending':
+            return 'bg-danger';
+          case 'In Progress':
+            return 'bg-warning text-dark';
+          case 'Completed':
+            return 'bg-success';
+          case 'Cancel':
+            return 'bg-secondary';
+          case 'Not Important':
+            return 'bg-info text-dark';
+          case 'Required team for make in House':
+            return 'bg-primary';
+          default:
+            return 'bg-secondary';
+        }
+      }
+
+      function getStatusIconClass(status) {
+        switch (status) {
+          case 'Pending':
+            return 'text-danger';
+          case 'In Progress':
+            return 'text-warning';
+          case 'Completed':
+            return 'text-success';
+          case 'Cancel':
+            return 'text-secondary';
+          case 'Not Important':
+            return 'text-info';
+          case 'Required team for make in House':
+            return 'text-primary';
+          default:
+            return 'text-secondary';
+        }
+      }
+
+      function parseIsoDate(dateString) {
+        if (!dateString) return null;
+        const trimmed = String(dateString).trim();
+        if (!trimmed) return null;
+        const match = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!match) {
+          const parsed = Date.parse(trimmed);
+          if (!Number.isNaN(parsed)) {
+            return new Date(parsed);
+          }
+          return null;
+        }
+        const year = Number(match[1]);
+        const monthIndex = Number(match[2]) - 1;
+        const day = Number(match[3]);
+        if (monthIndex < 0 || monthIndex > 11 || day < 1 || day > 31) {
+          return null;
+        }
+        return new Date(Date.UTC(year, monthIndex, day));
+      }
+
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function formatDate(dateString) {
+        const dateObj = parseIsoDate(dateString);
+        if (!dateObj) return 'No due date';
+        const options = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' };
+        return dateObj.toLocaleDateString(undefined, options);
+      }
+// Move the isOverdue function definition before it's used
+function isOverdue(dueDate) {
+  if (!dueDate) return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(dueDate);
+  due.setHours(0, 0, 0, 0);
+  return due < today;
+}
+
+// Then the addTaskToUI function can use it
+function addTaskToUI(task, employees) {
+  // Handle multiple assignees (comma-separated)
+  const assigneeIds = task.assigned_to ? String(task.assigned_to).split(',').map(id => id.trim()) : [];
+  let assigneeNames = [];
+  let assigneeEmails = [];
+  const assignerName = task.assigned_by_name || task.assigned_by_username || 'Unknown';
+  
+  const primaryAssigneeName = task.assigned_to_name || task.assigned_to_username || '';
+  if (primaryAssigneeName) {
+    assigneeNames.push(primaryAssigneeName);
+    assigneeEmails.push(task.assigned_to_username || '');
+  } else {
+    // Fallback to old logic if assigned_to_name not available
+  assigneeIds.forEach(assigneeId => {
+    let assignee = employees.find(emp => String(emp.id) === String(assigneeId)) || {};
+    if (assignee) {
+        // Handle both employees and HODs - improved logic
+      let fullName = '';
+        if (assignee.role === 'HOD' || assignee.role === 'Director') {
+          // For HODs/Directors from users table, first_name contains full name
+          fullName = assignee.first_name || assignee.name || 'Unknown HOD';
+        } else if (assignee.last_name && assignee.last_name.trim() !== '') {
+          // For employees with separate first/last names
+          fullName = assignee.first_name + ' ' + assignee.last_name;
+      } else {
+          // Fallback to first_name only or username
+          fullName = assignee.first_name || assignee.username || 'Unknown Employee';
+      }
+      if (!fullName || fullName.trim() === '') {
+        fullName = assignee.username || 'Unknown Employee';
+      }
+        assigneeNames.push(fullName.trim());
+      assigneeEmails.push(assignee.username || '');
+    }
+  });
+  }
+  
+  const displayName = assigneeNames.length > 0 ? assigneeNames.join(', ') : 'Unassigned';
+  const displayEmail = assigneeEmails.filter(email => email).join(', ');
+  const initials = assigneeNames.length > 0 ? assigneeNames[0].split(' ').map(n => n[0]).join('') : 'NA';
+
+  // Now we can safely call isOverdue here
+  const taskIsOverdue = isOverdue(task.due_date);
+  
+  // Get department for task card
+  let taskDepartment = task.department || '';
+  console.log('🏢 Task Department for card:', task.id, '→', taskDepartment);
+  
+  const taskCard = $(`
+    <div class="task-card priority-${task.priority} ${taskIsOverdue ? 'overdue' : ''}" data-task-id="${task.id || 'temp-' + Date.now()}" data-assignee-id="${task.assigned_to}" data-department="${taskDepartment}" data-status="${task.status}">
+      <div class="task-title">
+        <i class="fas fa-${task.priority === 'high' ? 'exclamation-circle' : task.priority === 'medium' ? 'info-circle' : 'circle'}"></i>
+        ${task.title}
+      </div>
+      <div class="task-description">${task.description || 'No description'}</div>
+      <div class="task-meta">
+        <div class="task-meta-row">
+          <span class="task-priority priority-${task.priority}">
+            <i class="fas fa-${task.priority === 'high' ? 'arrow-up' : task.priority === 'medium' ? 'equals' : 'arrow-down'}"></i>
+            ${task.priority}
+          </span>
+          <span class="task-due ${task.isOverdue ? 'overdue' : ''}">
+            <i class="fas fa-calendar-day"></i> ${formatDate(task.due_date)}
+            ${task.isOverdue ? '<span class="badge bg-danger ms-1" style="font-size: 0.6rem;">Overdue</span>' : ''}
+          </span>
+        </div>
+        <div class="task-dates">
+          <div class="task-date-item">
+            <i class="fas fa-calendar-plus"></i>
+            <span><strong>Assigned:</strong> ${formatDate(task.from_date)}</span>
+          </div>
+          ${task.in_progress_date ? `
+          <div class="task-date-item in-progress">
+            <i class="fas fa-hourglass-half"></i>
+            <span><strong>Started:</strong> ${formatDate(task.in_progress_date)}</span>
+          </div>
+          ` : ''}
+          <div class="task-date-item">
+            <i class="fas fa-user-tie"></i>
+            <span><strong>Assigned By:</strong> ${assignerName}</span>
+          </div>
+        </div>
+      </div>
+              <div class="task-assignee">
+          <div class="assignee-avatar">${initials}</div>
+          <div class="assignee-info">
+            <div class="assignee-name">${displayName}</div>
+            <div class="assignee-email">${displayEmail}</div>
+          </div>
+        </div>
+      <div class="task-actions">
+        <button class="btn btn-sm btn-outline-primary view-task" data-id="${task.id || ''}">
+          <i class="fas fa-eye"></i> View
+        </button>
+        <button class="btn btn-sm btn-outline-warning edit-task" data-id="${task.id || ''}">
+          <i class="fas fa-edit"></i> Edit
+        </button>
+        <button class="btn btn-sm btn-outline-danger delete-task" data-id="${task.id || ''}">
+          <i class="fas fa-trash"></i> Delete
+        </button>
+      </div>
+    </div>
+  `);
+
+  // Rest of the function remains the same...
+  // Add to correct column
+  if (task.status === 'Pending') {
+    $('#pendingTasks .empty-state').remove();
+    $('#pendingTasks').prepend(taskCard);
+  } else if (task.status === 'In Progress') {
+    $('#progressTasks .empty-state').remove();
+    $('#progressTasks').prepend(taskCard);
+  } else if (task.status === 'Completed') {
+    $('#completedTasks .empty-state').remove();
+    $('#completedTasks').prepend(taskCard);
+  } else {
+    $('#pendingTasks .empty-state').remove();
+    $('#pendingTasks').prepend(taskCard);
+  }
+  
+  // Update stats counts (optimistically)
+  const pendingCount = $('#pendingTasks .task-card').length;
+  const progressCount = $('#progressTasks .task-card').length;
+  const completedCount = $('#completedTasks .task-card').length;
+  const totalCount = pendingCount + progressCount + completedCount;
+  
+  $('#pendingCount').text(pendingCount);
+  $('#progressCount').text(progressCount);
+  $('#completedCount').text(completedCount);
+  $('#totalCount').text(totalCount);
+  
+  $('#pendingCountBadge').text(pendingCount);
+  $('#progressCountBadge').text(progressCount);
+  $('#completedCountBadge').text(completedCount);
+}
+      // In the loadTasks function, update it to:
+function loadTasks(callback) {
+  $.when(fetchTasks(), fetchEmployees()).done(function(tasksRes, employeesRes) {
+    console.log('LoadTasks - Tasks response:', tasksRes);
+    console.log('LoadTasks - Employees response:', employeesRes);
+    
+    const tasks = Array.isArray(tasksRes[0]) ? tasksRes[0] : [];
+    
+    // Handle employees response format properly
+    let employees = [];
+    if (Array.isArray(employeesRes[0])) {
+      employees = employeesRes[0];
+    } else if (employeesRes[0] && employeesRes[0].employees && Array.isArray(employeesRes[0].employees)) {
+      employees = employeesRes[0].employees;
+    } else if (Array.isArray(employeesRes)) {
+      employees = employeesRes;
+    } else if (employeesRes && employeesRes.employees && Array.isArray(employeesRes.employees)) {
+      employees = employeesRes.employees;
+    }
+    
+    console.log('LoadTasks - Tasks count:', tasks.length);
+    console.log('LoadTasks - Employees count:', employees.length);
+    
+    allTasksCache = tasks;
+
+    // Get today's date
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Process each task
+    tasks.forEach(function(task) {
+      // Check if task is overdue
+      const dueDate = task.due_date ? new Date(task.due_date) : null;
+      if (dueDate) dueDate.setHours(0, 0, 0, 0);
+      
+      task.isOverdue = (task.status !== 'Completed' && dueDate && dueDate < today);
+      
+      // Check if task should be moved to In Progress
+      const inProgressDate = task.in_progress_date ? new Date(task.in_progress_date) : null;
+      if (inProgressDate) inProgressDate.setHours(0, 0, 0, 0);
+      
+      if (task.status === 'Pending' && inProgressDate && inProgressDate <= today) {
+        $.post('update_task_status.php', {
+          id: task.id,
+          status: 'In Progress'
+        }).done(function(response) {
+          console.log('Task status updated successfully:', response);
+        }).fail(function(xhr, status, error) {
+          console.error('Error updating task status:', error, xhr.responseText);
+        });
+      }
+    });
+
+    let pendingCount = 0, progressCount = 0, completedCount = 0;
+    $('#pendingTasks').empty();
+    $('#progressTasks').empty();
+    $('#completedTasks').empty();
+
+    if (tasks.length === 0) {
+      $('#pendingTasks').html('<div class="empty-state"><i class="fas fa-inbox"></i><p>No pending tasks</p></div>');
+      $('#progressTasks').html('<div class="empty-state"><i class="fas fa-spinner"></i><p>No tasks in progress</p></div>');
+      $('#completedTasks').html('<div class="empty-state"><i class="fas fa-check-circle"></i><p>No completed tasks</p></div>');
+    } else {
+      tasks.forEach(function(task) {
+        // Handle multiple assignees (comma-separated)
+        const assigneeIds = task.assigned_to ? String(task.assigned_to).split(',').map(id => id.trim()) : [];
+        let assigneeNames = [];
+        let assigneeEmails = [];
+        const assignerName = task.assigned_by_name || task.assigned_by_username || 'Unknown';
+        
+         const primaryAssigneeName = task.assigned_to_name || task.assigned_to_username || '';
+         if (primaryAssigneeName) {
+           assigneeNames.push(primaryAssigneeName);
+           assigneeEmails.push(task.assigned_to_username || '');
+         } else {
+           // Fallback to old logic if assigned_to_name not available
+                 assigneeIds.forEach(assigneeId => {
+           let assignee = employees.find(emp => String(emp.id) === String(assigneeId)) || {};
+           if (assignee) {
+               // Handle both employees and HODs - improved logic
+             let fullName = '';
+               if (assignee.role === 'HOD' || assignee.role === 'Director') {
+                 // For HODs/Directors from users table, first_name contains full name
+                 fullName = assignee.first_name || assignee.name || 'Unknown HOD';
+               } else if (assignee.last_name && assignee.last_name.trim() !== '') {
+                 // For employees with separate first/last names
+                 fullName = assignee.first_name + ' ' + assignee.last_name;
+             } else {
+                 // Fallback to first_name only or username
+                 fullName = assignee.first_name || assignee.username || 'Unknown Employee';
+             }
+             if (!fullName || fullName.trim() === '') {
+               fullName = assignee.username || 'Unknown Employee';
+             }
+               assigneeNames.push(fullName.trim());
+             assigneeEmails.push(assignee.username || '');
+           }
+         });
+         }
+        
+        const displayName = assigneeNames.length > 0 ? assigneeNames.join(', ') : 'Unassigned';
+        const displayEmail = assigneeEmails.filter(email => email).join(', ');
+        const initials = assigneeNames.length > 0 ? assigneeNames[0].split(' ').map(n => n[0]).join('') : 'NA';
+
+        // Use the isOverdue flag we set earlier
+const dueDate = task.due_date ? new Date(task.due_date) : null;
+const isOverdue = dueDate && dueDate < new Date() && task.status !== 'Completed';
+
+// Get department for task card
+let taskDepartment = task.department || '';
+console.log('🏢 Task Department for card:', task.id, '→', taskDepartment);
+
+const taskCard = $(`
+  <div class="task-card priority-${task.priority} ${task.isOverdue ? 'overdue' : ''}" 
+       data-task-id="${task.id}" data-assignee-id="${task.assigned_to}" data-department="${taskDepartment}" data-status="${task.status}">
+            <div class="task-title">
+              <i class="fas fa-${task.priority === 'high' ? 'exclamation-circle' : task.priority === 'medium' ? 'info-circle' : 'circle'}"></i>
+              ${task.title}
+              ${isOverdue ? '<span class="badge bg-danger ms-2">Overdue</span>' : ''}
+            </div>
+            <div class="task-description">${task.description || 'No description'}</div>
+            <div class="task-meta">
+              <div class="task-meta-row">
+                <span class="task-priority priority-${task.priority}">
+                  <i class="fas fa-${task.priority === 'high' ? 'arrow-up' : task.priority === 'medium' ? 'equals' : 'arrow-down'}"></i>
+                  ${task.priority}
+                </span>
+                <span class="task-due ${isOverdue ? 'overdue' : ''}">
+                  <i class="fas fa-calendar-day"></i> ${formatDate(task.due_date)}
+                  ${isOverdue ? '<span class="badge bg-danger ms-1" style="font-size: 0.6rem;">Overdue</span>' : ''}
+                </span>
+              </div>
+              <div class="task-dates">
+                <div class="task-date-item">
+                  <i class="fas fa-calendar-plus"></i>
+                  <span><strong>Assigned:</strong> ${formatDate(task.from_date)}</span>
+                </div>
+                ${task.in_progress_date ? `
+                <div class="task-date-item in-progress">
+                  <i class="fas fa-hourglass-half"></i>
+                  <span><strong>Started:</strong> ${formatDate(task.in_progress_date)}</span>
+                </div>
+                ` : ''}
+                <div class="task-date-item">
+                  <i class="fas fa-user-tie"></i>
+                  <span><strong>Assigned By:</strong> ${assignerName}</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-assignee">
+              <div class="assignee-avatar">${initials}</div>
+              <div class="assignee-info">
+                <div class="assignee-name" data-id="${task.assigned_to}" data-department="${task.assigned_to_department || ''}">${displayName}</div>
+                <div class="assignee-email">${displayEmail}</div>
+              </div>
+            </div>
+            <div class="task-actions">
+              <button class="btn btn-sm btn-outline-primary view-task" data-id="${task.id}">
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button class="btn btn-sm btn-outline-warning edit-task" data-id="${task.id}">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              <button class="btn btn-sm btn-outline-danger delete-task" data-id="${task.id}">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </div>
+          </div>
+        `);
+
+        // Add to correct column
+  if (task.status === 'Pending') {
+    $('#pendingTasks').append(taskCard);
+    pendingCount++;
+  } else if (task.status === 'In Progress') {
+    $('#progressTasks').append(taskCard);
+    progressCount++;
+  } else if (task.status === 'Completed') {
+    $('#completedTasks').append(taskCard);
+    completedCount++;
+  } else {
+    $('#pendingTasks').append(taskCard);
+    pendingCount++;
+  }
+});
+    }
+
+    $('#totalCount').text(pendingCount + progressCount + completedCount);
+    $('#pendingCount').text(pendingCount);
+    $('#progressCount').text(progressCount);
+    $('#completedCount').text(completedCount);
+
+    $('#pendingCountBadge').text(pendingCount);
+    $('#progressCountBadge').text(progressCount);
+    $('#completedCountBadge').text(completedCount);
+
+    applyFilters();
+
+    if (typeof callback === "function") callback();
+  }).fail(function() {
+    showToast('Failed to load tasks');
+  });
+}
+
+
+      // Fetch task reason
+      function fetchTaskReason(taskId) {
+        return $.ajax({
+          url: 'get_task_reason.php',
+          method: 'GET',
+          data: { task_id: taskId },
+          dataType: 'json'
+        });
+      }
+
+      // Show task details
+      function showTaskDetails(taskId) {
+        $.when(fetchTask(taskId), fetchEmployees(), fetchTaskReason(taskId)).done(function(taskRes, employeesRes, reasonRes) {
+          let task = Array.isArray(taskRes[0]) ? taskRes[0][0] : taskRes[0];
+          // Robustly ensure employees is always an array
+          let employees = Array.isArray(employeesRes[0]) ? employeesRes[0] : employeesRes;
+          if (!Array.isArray(employees)) employees = [employees];
+          
+          // Extract reason data
+          let reasonData = reasonRes[0] || reasonRes;
+          let taskReasons = reasonData && reasonData.success ? reasonData.reasons : [];
+          
+          // Use assigned_to_name from API response if available, otherwise fallback to employee lookup
+        let fullName = '';
+          let assignee = {};
+          
+          const primaryAssigneeName = task.assigned_to_name || task.assigned_to_username || '';
+          if (primaryAssigneeName) {
+            // Use the name directly from API response
+            fullName = primaryAssigneeName;
+            assignee = {
+              username: task.assigned_to_username || '',
+              role: 'Unknown'
+            };
+          } else {
+            // Fallback to old employee lookup logic
+            assignee = employees.find(emp => String(emp.id) === String(task.assigned_to)) || {};
+            
+        if (assignee) {
+              if (assignee.role === 'HOD' || assignee.role === 'Director') {
+                // For HODs/Directors from users table, first_name contains full name
+                fullName = assignee.first_name || assignee.name || 'Unknown HOD';
+              } else if (assignee.last_name && assignee.last_name.trim() !== '') {
+                // For employees with separate first/last names
+                fullName = assignee.first_name + ' ' + assignee.last_name;
+          } else {
+                // Fallback to first_name only or username
+                fullName = assignee.first_name || assignee.username || 'Unknown Employee';
+          }
+          if (!fullName || fullName.trim() === '') {
+            fullName = assignee.username || 'Unknown Employee';
+          }
+        } else {
+          fullName = 'Unknown Employee';
+            }
+        }
+          const initials = fullName ? fullName.split(' ').map(n => n[0]).join('') : 'NA';
+
+          // Find all tasks for this employee
+          const allTasks = allTasksCache || [];
+          const empTasks = allTasks.filter(t => String(t.assigned_to) === String(task.assigned_to));
+          let empTasksHtml = '';
+          if (assignee) {
+            empTasksHtml += `<div class="mb-3">
+              <h6 class="fw-bold mb-1">Employee Details</h6>
+              <div class="d-flex align-items-center mb-2">
+                <div class="assignee-avatar me-2">${initials}</div>
+                <div>
+                  <div>${fullName}</div>
+                                     <small class="text-muted">${assignee.username || ''}</small>
+                </div>
+              </div>
+            </div>`;
+          }
+          if (empTasks.length > 0) {
+            empTasksHtml += '<div class="mb-3"><h6 class="fw-bold mb-1">All Tasks for ' + fullName + '</h6>';
+            empTasksHtml += '<ul class="list-group mb-0">';
+            empTasks.forEach(function(t) {
+              empTasksHtml += `<li class="list-group-item d-flex justify-content-between align-items-center p-2${String(t.id) === String(task.id) ? ' bg-light' : ''}">
+                <span>${t.title} <span class="badge bg-light text-dark ms-1">${t.status}</span></span>
+                <button class="btn btn-sm btn-outline-primary view-task" data-id="${t.id}"${String(t.id) === String(task.id) ? ' disabled' : ''}><i class="fas fa-eye"></i> View</button>
+              </li>`;
+            });
+            empTasksHtml += '</ul></div>';
+          }
+
+          $('#taskDetailContent').html(`
+            <div class="row">
+              <div class="col-lg-8">
+                <div class="card border-0 shadow-sm mb-4">
+                  <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0 text-primary fw-bold">
+                      <i class="fas fa-tasks me-2"></i>${task.title || 'Untitled Task'}
+                    </h5>
+            </div>
+                  <div class="card-body">
+                    <div class="mb-4">
+                      <h6 class="fw-bold text-dark mb-2">
+                        <i class="fas fa-align-left me-2 text-secondary"></i>Description
+                      </h6>
+                      <p class="text-muted mb-0 p-3 bg-light rounded">${task.description || 'No description provided'}</p>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                      <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                          <div class="me-3">
+                            <i class="fas fa-flag fa-lg ${getStatusIconClass(task.status)}"></i>
+                          </div>
+                          <div>
+                <h6 class="fw-bold mb-1">Status</h6>
+                            <span class="badge fs-6 ${getStatusBadgeClass(task.status)}">
+                  ${task.status}
+                </span>
+              </div>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                          <div class="me-3">
+                            <i class="fas fa-exclamation-circle fa-lg text-${task.priority === 'low' ? 'info' : task.priority === 'medium' ? 'warning' : 'danger'}"></i>
+                          </div>
+                          <div>
+                <h6 class="fw-bold mb-1">Priority</h6>
+                            <span class="badge fs-6 ${task.priority === 'low' ? 'bg-info' : task.priority === 'medium' ? 'bg-warning' : 'bg-danger'}">
+                  ${task.priority}
+                </span>
+              </div>
+            </div>
+                      </div>
+                    </div>
+                    <div class="mb-4">
+                      <h6 class="fw-bold text-dark mb-2">
+                        <i class="fas fa-user-tie me-2 text-primary"></i>Assigned By
+                      </h6>
+                      <p class="text-muted mb-0 p-3 bg-light rounded">${escapeHtml(task.assigned_by_name || task.assigned_by_username || 'Unknown')}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-lg-4">
+                ${empTasksHtml}
+              </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0 text-dark fw-bold">
+                  <i class="fas fa-calendar-alt me-2 text-info"></i>Timeline & Details
+                </h6>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                      <div class="me-3">
+                        <i class="fas fa-calendar-plus fa-lg text-primary"></i>
+                      </div>
+              <div>
+                        <h6 class="fw-bold mb-1">Assigned Date</h6>
+                        <p class="mb-0 text-muted">${formatDate(task.from_date)}</p>
+              </div>
+            </div>
+                  </div>
+                  
+            ${task.in_progress_date ? `
+                  <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                      <div class="me-3">
+                        <i class="fas fa-hourglass-half fa-lg text-warning"></i>
+                      </div>
+              <div>
+                        <h6 class="fw-bold mb-1">In Progress Date</h6>
+                        <p class="mb-0 text-muted">${formatDate(task.in_progress_date)}</p>
+                      </div>
+              </div>
+            </div>
+            ` : ''}
+                  
+                  <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-light rounded ${isOverdue(task.due_date) ? 'border-danger' : ''}">
+                      <div class="me-3">
+                        <i class="fas fa-calendar-day fa-lg text-${isOverdue(task.due_date) ? 'danger' : 'success'}"></i>
+                      </div>
+                      <div>
+              <h6 class="fw-bold mb-1">Due Date</h6>
+                        <p class="mb-0 text-${isOverdue(task.due_date) ? 'danger' : 'muted'}">
+                          ${formatDate(task.due_date)}
+                ${isOverdue(task.due_date) ? '<span class="badge bg-danger ms-2">Overdue</span>' : ''}
+                        </p>
+              </div>
+            </div>
+                  </div>
+                  
+                  <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                      <div class="me-3">
+                        <i class="fas fa-clock fa-lg text-secondary"></i>
+                      </div>
+                      <div>
+              <h6 class="fw-bold mb-1">Created At</h6>
+                        <p class="mb-0 text-muted">${formatDate(task.created_at)}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  ${task.department ? `
+                  <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                      <div class="me-3">
+                        <i class="fas fa-building fa-lg text-info"></i>
+                      </div>
+              <div>
+                        <h6 class="fw-bold mb-1">Department</h6>
+                        <span class="badge bg-primary fs-6">${task.department}</span>
+              </div>
+            </div>
+                  </div>
+                  ` : ''}
+                </div>
+                
+                ${task.attachments ? `
+                <div class="mt-4">
+                  <h6 class="fw-bold mb-3">
+                    <i class="fas fa-paperclip me-2 text-secondary"></i>Task Attachments
+                  </h6>
+                  <div class="row g-2">
+                    ${task.attachments.split(',').map(file => `
+                      <div class="col-md-6">
+                        <div class="attachment-item d-flex align-items-center p-3 border rounded bg-white">
+                          <i class="fas fa-file-alt me-3 text-primary"></i>
+                          <div class="flex-grow-1">
+                            <a href="${file}" target="_blank" class="text-decoration-none fw-medium">${file.split('/').pop()}</a>
+                            <br><small class="text-muted">Click to download</small>
+                          </div>
+                          <i class="fas fa-download text-muted"></i>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                ` : ''}
+              </div>
+            </div>
+            ${task.created_by_name ? `
+            <div class="mb-3">
+              <h6 class="fw-bold mb-1">Assigned By</h6>
+              <div>
+                <i class="fas fa-user-plus me-1"></i> ${task.created_by_name}
+              </div>
+            </div>
+            ` : ''}
+            ${taskReasons && taskReasons.length > 0 ? `
+            <div class="mb-3">
+              <h6 class="fw-bold mb-1">
+                <i class="fas fa-comment-alt me-1 text-info"></i>Reasons for Delay/Issues
+                <span class="badge bg-info ms-2">${taskReasons.length}</span>
+              </h6>
+              <div class="reasons-history">
+                ${taskReasons.map((reason, index) => `
+                <div class="alert alert-info mb-2 ${index === 0 ? 'border-primary' : ''}">
+                  <div class="d-flex align-items-start">
+                    <i class="fas fa-info-circle me-2 mt-1"></i>
+                    <div class="flex-grow-1">
+                      <div class="d-flex justify-content-between align-items-start mb-1">
+                        <span class="badge bg-secondary">#${taskReasons.length - index}</span>
+                        <small class="text-muted">
+                          <i class="fas fa-clock me-1"></i>
+                          ${formatDate(reason.created_at)}
+                        </small>
+                      </div>
+                      <p class="mb-1">${reason.reason || ''}</p>
+                      ${reason.image_path ? `
+                      <div class="mt-2">
+                        <img src="${reason.image_path}" alt="Task reason image" class="img-fluid rounded" style="max-width: 300px; max-height: 200px; border: 1px solid #ddd;">
+                      </div>
+                      ` : ''}
+                      <small class="text-muted">
+                        <i class="fas fa-clock me-1"></i>
+                        Added: ${formatDate(reason.created_at)}
+                        ${reason.updated_at !== reason.created_at ? ` | Updated: ${formatDate(reason.updated_at)}` : ''}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+                `).join('')}
+              </div>
+            </div>
+            ` : ''}
+          `);
+
+          $('#editTaskBtn').attr('data-id', taskId);
+          taskDetailModal.show();
+        }).fail(function() {
+          showToast('Failed to load task details');
+        });
+      }
+
+      // Handle form submission
+      $('#taskForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        // Set flag to prevent dropdown refresh
+        isFormSubmitting = true;
+        
+        // SIMPLE FIX: Force capture selected values
+        const assignedToValues = $('#assigned_to').val();
+        let assignedTo = Array.isArray(assignedToValues) ? assignedToValues.join(',') : assignedToValues;
+        
+        console.log('🔍 CAPTURED VALUES:', assignedToValues);
+        console.log('🔍 FINAL STRING:', assignedTo);
+        
+        // REAL FIX: Use captured values
+        console.log('🔍 USING CAPTURED VALUES:', assignedTo);
+        
+        // Debug: Check what's actually selected in dropdown
+        console.log('🔍 SELECTED OPTIONS:');
+        $('#assigned_to option:selected').each(function() {
+          console.log('  - Value:', $(this).val(), 'Text:', $(this).text());
+        });
+        
+        // Debug: Check all options
+        console.log('🔍 ALL OPTIONS:');
+        $('#assigned_to option').each(function() {
+          console.log('  - Value:', $(this).val(), 'Text:', $(this).text(), 'Selected:', $(this).is(':selected'));
+        });
+        
+        // FORCE FIX: If no value captured, try to get it from selected options
+        if (!assignedTo || assignedTo.trim() === '') {
+          const selectedValues = [];
+          $('#assigned_to option:selected').each(function() {
+            selectedValues.push($(this).val());
+          });
+          assignedTo = selectedValues.join(',');
+          console.log('🔍 FALLBACK CAPTURE:', assignedTo);
+        }
+        
+        // Check if assigned_to is empty
+        if (!assignedTo || assignedTo.trim() === '') {
+          alert('Please select at least one person to assign the task to.');
+          return;
+        }
+
+        // Small delay to ensure Select2 is ready
+        setTimeout(function() {
+          // Debug: Check if dropdown is ready
+          console.log('🔍 Dropdown ready check - Options count:', $('#assigned_to option').length);
+          console.log('🔍 Dropdown ready check - Select2 initialized:', $('#assigned_to').hasClass('select2-hidden-accessible'));
+
+        if (!$('#from_date').val()) {
+          showToast('Please select assignment date');
+          return;
+        }
+
+        // Validate date relationships
+        const fromDate = new Date($('#from_date').val());
+        const inProgressDate = $('#in_progress_date').val() ? new Date($('#in_progress_date').val()) : null;
+        const dueDate = new Date($('#due_date').val());
+
+        // Check if due_date is before from_date
+        if (dueDate < fromDate) {
+          showToast('Due Date cannot be before Assignment Date');
+          return;
+        }
+
+        // Check if in_progress_date is before from_date
+        if (inProgressDate && inProgressDate < fromDate) {
+          showToast('In Progress Date cannot be before Assignment Date');
+          return;
+        }
+
+        // Check if due_date is before in_progress_date
+        if (inProgressDate && dueDate < inProgressDate) {
+          showToast('Due Date cannot be before In Progress Date');
+          return;
+        }
+
+        const taskId = $('#taskId').val();
+        const isEdit = taskId !== '';
+        
+        // Get current user info for assigned_by
+        const currentUserRole = localStorage.getItem('userRole') || '';
+        const currentUserName = localStorage.getItem('directorName') || localStorage.getItem('userName') || '';
+        const currentUserId = localStorage.getItem('directorId') || localStorage.getItem('userId') || '';
+        
+        // Debug: Log user info
+        console.log('🔍 User Info - Role:', currentUserRole);
+        console.log('🔍 User Info - Name:', currentUserName);
+        console.log('🔍 User Info - ID:', currentUserId);
+        
+        // Debug logging
+        console.log('Creating task - User ID:', currentUserId);
+        console.log('Creating task - User Name:', currentUserName);
+        console.log('Creating task - User Role:', currentUserRole);
+        console.log('localStorage directorId:', localStorage.getItem('directorId'));
+        console.log('localStorage userId:', localStorage.getItem('userId'));
+        
+        // Handle multiple departments - convert array to comma-separated string
+        const departmentValue = $('#department').val();
+        const departmentString = Array.isArray(departmentValue) 
+          ? departmentValue.filter(d => d).join(',') 
+          : (departmentValue || '');
+        
+        const formValues = {
+          id: taskId,
+          title: $('#title').val(),
+          description: $('#description').val(),
+          status: $('#status').val(),
+          priority: $('#priority').val(),
+          assigned_to: assignedTo,
+          assigned_by: currentUserId,
+          assigned_by_name: currentUserName,
+          assigned_by_role: currentUserRole,
+          from_date: $('#from_date').val(),
+          in_progress_date: $('#in_progress_date').val(),
+          due_date: $('#due_date').val(),
+          department: departmentString
+        };
+
+        const formData = new FormData();
+        Object.entries(formValues).forEach(([key, value]) => {
+          formData.append(key, value);
+        });
+        
+        // Add file uploads
+        const fileInput = document.getElementById('task_attachments');
+        if (fileInput.files.length > 0) {
+          for (let i = 0; i < fileInput.files.length; i++) {
+            formData.append('task_attachments[]', fileInput.files[i]);
+          }
+        }
+
+        $('#submitBtnText').text(isEdit ? 'Saving...' : 'Creating...');
+        $('#submitSpinner').removeClass('d-none');
+        $('#submitBtn').prop('disabled', true);
+
+        // --- OPTIMISTIC UI: Add task immediately ---
+        if (!isEdit) {
+          // For new task, add to UI immediately
+          fetchEmployees().done(function(employees) {
+            // Create a temp task object (id will be set by backend, so use a temp id for now)
+            const tempTask = {
+              id: 'temp-' + Date.now(),
+              title: formValues.title,
+              description: formValues.description,
+              status: formValues.status,
+              priority: formValues.priority,
+              assigned_to: formValues.assigned_to,
+              from_date: formValues.from_date,
+              in_progress_date: formValues.in_progress_date,
+              due_date: formValues.due_date,
+              created_at: new Date().toISOString()
+            };
+            addTaskToUI(tempTask, employees);
+            
+            // CRITICAL: Remove focus before hiding modal
+            if (document.activeElement) {
+              document.activeElement.blur();
+            }
+            $('#taskModal').find(':focus').blur();
+            document.body.focus();
+            
+            // Hide modal and reset form immediately
+            setTimeout(function() {
+              taskModal.hide();
+              $('#taskForm')[0].reset();
+              $('#assigned_to').val(null).trigger('change');
+              showToast('Task created!');
+            }, 50);
+          });
+        } else {
+          // For edit, optimistically update UI (optional, but for now just reload after save)
+        }
+
+        // Now send to backend
+        $.ajax({
+          url: 'save_task.php',
+          method: 'POST',
+          data: formData,
+          processData: false,
+          contentType: false,
+          dataType: 'json'
+        })
+        .done(function(response) {
+          if (response.success) {
+            // For edit, update UI after save
+            if (isEdit) {
+              taskModal.hide();
+              $('#taskForm')[0].reset();
+              $('#assigned_to').val(null).trigger('change');
+              showToast('Task updated!');
+            }
+            
+            // Update Performance Rating for assigned employees
+            if (formValues.assigned_to) {
+              const assignedEmployees = formValues.assigned_to.split(',').map(id => id.trim());
+              assignedEmployees.forEach(function(employeeId) {
+                // Trigger performance rating update for this employee
+                updateEmployeePerformanceRating(employeeId);
+              });
+            }
+            
+            // Always reload tasks after modal is hidden to sync with backend
+            $('#taskModal').one('hidden.bs.modal', function() {
+              loadTasks();
+            });
+            
+            // Reset flag
+            isFormSubmitting = false;
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: response.error || 'Unknown error occurred',
+              confirmButtonColor: 'var(--primary-color)'
+            });
+            $('#submitBtnText').text(isEdit ? 'Save' : 'Create');
+            $('#submitSpinner').addClass('d-none');
+            $('#submitBtn').prop('disabled', false);
+            // If error and we did optimistic add, reload tasks to remove temp card
+            if (!isEdit) {
+              loadTasks();
+            }
+          }
+        })
+        .fail(function(xhr, status, error) {
+          console.error('AJAX Error:', xhr.responseText);
+          let errorMessage = 'Failed to save task. Please try again.';
+          
+          if (xhr.responseJSON && xhr.responseJSON.error) {
+            errorMessage = xhr.responseJSON.error;
+          } else if (xhr.statusText) {
+            errorMessage = `Network error: ${xhr.statusText}`;
+          }
+          
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: errorMessage,
+            confirmButtonColor: 'var(--primary-color)'
+          });
+          $('#submitBtnText').text(isEdit ? 'Save' : 'Create');
+          $('#submitSpinner').addClass('d-none');
+          $('#submitBtn').prop('disabled', false);
+          // If error and we did optimistic add, reload tasks to remove temp card
+          if (!isEdit) {
+            loadTasks();
+          }
+          
+          // Reset flag
+          isFormSubmitting = false;
+        });
+        }, 100); // Close setTimeout
+      });
+
+      // Reset modal when closed
+      $('#taskModal').on('hidden.bs.modal', function() {
+        $('#taskForm')[0].reset();
+        $('#taskId').val('');
+        $('#modalTitle').text('New Task');
+        $('#submitBtnText').text('Create');
+        $('#submitSpinner').addClass('d-none');
+        $('#submitBtn').prop('disabled', false);
+        $('#assigned_to').val(null).trigger('change');
+        $('#department').val(null).trigger('change');
+        $('#assignedToTasksPreview').html('');
+      });
+
+      // Edit task button
+      $(document).on('click', '.edit-task', function() {
+        const taskId = $(this).data('id');
+        
+        // First fetch task data
+        fetchTask(taskId).done(function(task) {
+          if (Array.isArray(task)) task = task[0];
+          
+          console.log('📝 Editing task:', task);
+          console.log('📝 Assigned to value:', task.assigned_to);
+          
+          // Then initialize the dropdown and wait for it to complete
+          initializeAssignedToDropdown().then(function() {
+            console.log('✅ Dropdown initialized, now setting values...');
+            
+            // Populate form fields
+          $('#taskId').val(task.id);
+          $('#title').val(task.title);
+          $('#description').val(task.description);
+          $('#status').val(task.status);
+          $('#priority').val(task.priority);
+            $('#from_date').val(task.from_date);
+            $('#in_progress_date').val(task.in_progress_date);
+            $('#due_date').val(task.due_date);
+            
+            // Handle multiple departments - split comma-separated string to array
+            let departmentValue;
+            if (task.department && typeof task.department === 'string' && task.department.includes(',')) {
+              departmentValue = task.department.split(',').map(d => d.trim()).filter(d => d);
+            } else {
+              departmentValue = task.department ? [task.department] : [];
+            }
+            $('#department').val(departmentValue).trigger('change');
+            
+            // Handle existing attachments
+            if (task.attachments && task.attachments.trim() !== '') {
+              const attachments = task.attachments.split(',');
+              let attachmentsHtml = '<div class="existing-attachments mb-3"><h6>Existing Attachments:</h6>';
+              attachments.forEach(function(file) {
+                if (file.trim()) {
+                  const fileName = file.split('/').pop();
+                  attachmentsHtml += `
+                    <div class="attachment-item d-flex align-items-center justify-content-between mb-2 p-2 border rounded">
+                      <div class="d-flex align-items-center">
+                        <i class="fas fa-paperclip me-2"></i>
+                        <a href="${file.trim()}" target="_blank" class="text-decoration-none">${fileName}</a>
+                      </div>
+                      <button type="button" class="btn btn-sm btn-outline-danger remove-attachment" data-file="${file.trim()}">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                  `;
+                }
+              });
+              attachmentsHtml += '</div>';
+              
+              // Remove existing attachments display if any
+              $('.existing-attachments').remove();
+              // Add before file input
+              $('#task_attachments').before(attachmentsHtml);
+            } else {
+              $('.existing-attachments').remove();
+            }
+            
+          // Handle multiple assignees for edit
+            let assigneeValue;
+          if (task.assigned_to && typeof task.assigned_to === 'string' && task.assigned_to.includes(',')) {
+              assigneeValue = task.assigned_to.split(',').map(id => id.trim());
+              console.log('📝 Setting multiple assignees:', assigneeValue);
+          } else {
+              assigneeValue = task.assigned_to ? String(task.assigned_to) : '';
+              console.log('📝 Setting single assignee:', assigneeValue);
+            }
+            
+            // Set the value and trigger change
+            $('#assigned_to').val(assigneeValue).trigger('change');
+            
+            console.log('✅ Dropdown value set to:', $('#assigned_to').val());
+
+          $('#modalTitle').text('Edit Task');
+          $('#submitBtnText').text('Save');
+          $('#submitSpinner').addClass('d-none');
+          $('#submitBtn').prop('disabled', false);
+          taskModal.show();
+          }).catch(function(error) {
+            console.error('❌ Error initializing dropdown:', error);
+            showToast('Failed to load HODs and Employees dropdown');
+          });
+        }).fail(function() {
+          showToast('Failed to load task details for edit');
+        });
+      });
+
+      // Handle remove attachment button
+      $(document).on('click', '.remove-attachment', function() {
+        $(this).closest('.attachment-item').remove();
+      });
+
+      // View task button
+      $(document).on('click', '.view-task', function() {
+        showTaskDetails($(this).data('id'));
+      });
+
+      // Delete task button
+      $(document).on('click', '.delete-task', function() {
+        const taskId = $(this).data('id');
+        Swal.fire({
+          title: 'Delete Task?',
+          text: "This cannot be undone",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: 'var(--danger-color)',
+          cancelButtonColor: 'var(--secondary-color)',
+          confirmButtonText: 'Delete',
+          cancelButtonText: 'Cancel',
+          width: '400px'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.post('delete_task.php', { id: taskId }, function(response) {
+              if (response.trim() === 'success') {
+                showToast('Task deleted!');
+                loadTasks();
+              } else {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  text: 'Delete failed: ' + response,
+                  confirmButtonColor: 'var(--primary-color)'
+                });
+              }
+            });
+          }
+        });
+      });
+
+      // Edit button in detail modal
+      $('#editTaskBtn').on('click', function() {
+        taskDetailModal.hide();
+        $('.edit-task[data-id="' + $(this).data('id') + '"]').click();
+      });
+
+      // Filter tasks
+      function applyFilters() {
+        const searchText = $('#searchInput').val().toLowerCase();
+        const statusFilter = $('#statusFilter').val();
+        const priorityFilter = $('#priorityFilter').val();
+        const departmentFilter = $('#departmentFilter').val();
+
+        $('.task-card').each(function() {
+          const $card = $(this);
+          const taskText = $card.text().toLowerCase();
+          const taskStatus = ($card.parent().data('status') || '').toLowerCase();
+          const taskPriority = $card.find('.task-priority').text().trim().toLowerCase();
+          const taskAssignee = $card.find('.assignee-name').text().toLowerCase();
+          const cardAssigneeVal = $card.find('.assignee-name').attr('data-id') || $card.find('.assignee-name').val();
+
+          const matchesSearch = searchText === '' || taskText.includes(searchText);
+          const statusFilterNormalized = statusFilter ? statusFilter.toLowerCase() : '';
+          const cardStatusAttr = ($card.attr('data-status') || '').toLowerCase();
+          const matchesStatus = !statusFilterNormalized
+            || cardStatusAttr === statusFilterNormalized
+            || taskStatus === statusFilterNormalized;
+          const matchesPriority = priorityFilter === '' || taskPriority === priorityFilter.toLowerCase();
+          // Check department from task card's data-department attribute first, then fallback to assignee-name
+          const cardDepartment = $card.attr('data-department') || $card.find('.assignee-name').attr('data-department') || '';
+          // Case-insensitive comparison for department
+          const matchesDepartment = departmentFilter === '' || cardDepartment.toLowerCase() === departmentFilter.toLowerCase();
+          
+          // Debug logging for department filtering
+          if (departmentFilter !== '') {
+            console.log('🔍 Department Filter Debug:', {
+              filterValue: departmentFilter,
+              cardDepartment: cardDepartment,
+              matches: matchesDepartment,
+              taskTitle: $card.find('.task-title').text().trim()
+            });
+          }
+
+          if (matchesSearch && matchesStatus && matchesPriority && matchesDepartment) {
+            $card.show();
+          } else {
+            $card.hide();
+          }
+        });
+
+        // Show empty state if no tasks are visible in a column
+        ['pendingTasks', 'progressTasks', 'completedTasks'].forEach(function(columnId) {
+          const $column = $('#' + columnId);
+          if ($column.find('.task-card:visible').length === 0 && $column.find('.empty-state').length === 0) {
+            let icon, text;
+            if (columnId === 'pendingTasks') {
+              icon = 'fas fa-inbox';
+              text = 'No pending tasks match filters';
+            } else if (columnId === 'progressTasks') {
+              icon = 'fas fa-spinner';
+              text = 'No in progress tasks match filters';
+            } else {
+              icon = 'fas fa-check-circle';
+              text = 'No completed tasks match filters';
+            }
+            $column.append(`<div class="empty-state"><i class="${icon}"></i><p>${text}</p></div>`);
+          }
+        });
+      }
+
+      // Initialize filters
+      $('#searchInput, #statusFilter, #priorityFilter, #departmentFilter').on('change keyup', applyFilters);
+
+      // Show employee's tasks below "Assign To" field in modal when employee is selected or typed
+      function showAssignedToTasksPreview(empId) {
+        if (!empId) {
+          $('#assignedToTasksPreview').html('');
+          return;
+        }
+        
+        // Handle multiple assignees
+        const assigneeIds = Array.isArray(empId) ? empId : [empId];
+        let allTasks = [];
+        let employeeNames = [];
+        
+        assigneeIds.forEach(assigneeId => {
+          // Get employee name
+          let employeeName = '';
+                     if (employeesCache) {
+                             let dynamicEmployee = employeesCache.find(emp => String(emp.id) === String(assigneeId));
+                if (dynamicEmployee) {
+                  // Handle both employees and HODs - improved logic
+                  if (dynamicEmployee.role === 'HOD' || dynamicEmployee.role === 'Director') {
+                    // For HODs/Directors from users table, first_name contains full name
+                    employeeName = dynamicEmployee.first_name || dynamicEmployee.name || 'Unknown HOD';
+                  } else if (dynamicEmployee.last_name && dynamicEmployee.last_name.trim() !== '') {
+                    // For employees with separate first/last names
+                    employeeName = dynamicEmployee.first_name + ' ' + dynamicEmployee.last_name;
+                  } else {
+                    // Fallback to first_name only or username
+                    employeeName = dynamicEmployee.first_name || dynamicEmployee.username || 'Unknown Employee';
+                  }
+                  if (!employeeName || employeeName.trim() === '') {
+                    employeeName = dynamicEmployee.username || 'Unknown Employee';
+                  }
+                }
+           }
+          
+          if (employeeName) {
+            employeeNames.push(employeeName);
+          }
+          
+          // Find tasks assigned to this employee (including comma-separated assignments)
+          const tasks = allTasksCache.filter(t => {
+            if (!t.assigned_to) return false;
+            const taskAssigneeIds = String(t.assigned_to).split(',').map(id => id.trim());
+            return taskAssigneeIds.includes(String(assigneeId));
+          });
+          
+          allTasks = allTasks.concat(tasks);
+        });
+        
+        // Remove duplicates
+        allTasks = allTasks.filter((task, index, self) => 
+          index === self.findIndex(t => t.id === task.id)
+        );
+        
+        if (allTasks.length === 0) {
+          const displayNames = employeeNames.length > 0 ? employeeNames.join(', ') : 'Selected employees';
+          $('#assignedToTasksPreview').html(`<div class="text-muted" style="font-size:0.85em;">No tasks assigned to ${displayNames}.</div>`);
+          return;
+        }
+        
+        const displayNames = employeeNames.length > 0 ? employeeNames.join(', ') : 'Selected employees';
+        let html = `<div style="font-size:0.85em;"><b>Tasks assigned to ${displayNames}:</b><ul style="margin-bottom:0;">`;
+        allTasks.slice(0, 5).forEach(function(t) {
+          const fromDate = t.from_date ? formatDate(t.from_date) : 'No date';
+          const dueDate = t.due_date ? formatDate(t.due_date) : 'No due date';
+          html += `<li>
+            <strong>${t.title}</strong> 
+            <span class="badge bg-light text-dark ms-1">${t.status}</span>
+            <br><small class="text-muted">
+              <i class="fas fa-calendar-plus me-1"></i>Assigned: ${fromDate} | 
+              <i class="fas fa-calendar-day me-1"></i>Due: ${dueDate}
+            </small>
+          </li>`;
+        });
+        if (allTasks.length > 5) html += `<li>...and ${allTasks.length - 5} more tasks</li>`;
+        html += '</ul></div>';
+        $('#assignedToTasksPreview').html(html);
+      }
+
+      // When employee is selected in "Assign To" (modal), show their tasks and auto-populate department
+      $('#assigned_to').on('change', function() {
+        const selectedValues = $(this).val();
+        showAssignedToTasksPreview(selectedValues);
+        
+        // Auto-populate departments based on all selected HODs/Employees
+        if (selectedValues && selectedValues.length > 0) {
+          const departments = new Set();
+          
+          // Collect all unique departments from selected employees/HODs
+          selectedValues.forEach(function(selectedId) {
+            const selectedOption = $(this).find(`option[value="${selectedId}"]`);
+            const employeeDepartment = selectedOption.attr('data-department');
+            
+            if (employeeDepartment && employeeDepartment !== 'UNKNOWN' && employeeDepartment !== '') {
+              // Try to find exact match in department dropdown
+              const exactMatch = $('#department option[value="' + employeeDepartment + '"]');
+              if (exactMatch.length > 0) {
+                departments.add(employeeDepartment);
+              } else {
+                // Try case-insensitive match
+                $('#department option').each(function() {
+                  if ($(this).val().toUpperCase() === employeeDepartment.toUpperCase()) {
+                    departments.add($(this).val());
+                    return false; // break
+                  }
+                });
+              }
+            }
+          }.bind(this));
+          
+          // Set all collected departments in the dropdown
+          if (departments.size > 0) {
+            const departmentArray = Array.from(departments);
+            $('#department').val(departmentArray).trigger('change');
+            console.log('✅ Auto-selected departments:', departmentArray);
+          } else {
+            console.log('⚠️ No valid departments found for selected employees');
+          }
+        } else {
+          // Clear department if no employee/HOD selected
+          $('#department').val(null).trigger('change');
+          console.log('🔍 No employee/HOD selected, clearing departments');
+        }
+      });
+
+      // When typing in select2 search box for "Assign To", show preview for first matching employee
+      $('#assigned_to').on('select2:open', function() {
+        setTimeout(function() {
+          $('.select2-search__field').off('input.assignedToLivePreview').on('input.assignedToLivePreview', function() {
+            const searchVal = $(this).val().toLowerCase();
+            let foundEmpId = null;
+            let foundEmployeeName = '';
+            
+            $('#assigned_to option').each(function() {
+              const text = $(this).text().toLowerCase();
+                             const name = $(this).data('name') || '';
+               const username = $(this).data('email') || '';
+              
+                             if (searchVal && (text.includes(searchVal) || name.toLowerCase().includes(searchVal) || username.toLowerCase().includes(searchVal))) {
+                foundEmpId = $(this).val();
+                foundEmployeeName = name;
+                return false;
+              }
+            });
+            
+            if (foundEmpId) {
+              showAssignedToTasksPreview(foundEmpId);
+              // Show employee info in search results
+              if (searchVal.length > 0) {
+                const employeeInfo = `<div class="text-info" style="font-size:0.85em; margin-top:0.5em;">
+                  <i class="fas fa-user me-1"></i>${foundEmployeeName}
+                  <br><small class="text-muted">Type more to see tasks assigned to this employee</small>
+                </div>`;
+                $('#assignedToTasksPreview').append(employeeInfo);
+              }
+            } else {
+              $('#assignedToTasksPreview').html('<div class="text-muted" style="font-size:0.85em;">No matching employees found.</div>');
+            }
+          });
+        }, 0);
+      });
+
+      // Export to Excel functionality
+      $('#exportExcelBtn').on('click', function() {
+        $.when(fetchEmployees()).done(function(employeesRes) {
+          let employees = [];
+          if (Array.isArray(employeesRes)) {
+            employees = employeesRes;
+          } else if (employeesRes && Array.isArray(employeesRes[0])) {
+            employees = employeesRes[0];
+          } else if (employeesRes && Array.isArray(employeesRes.employees)) {
+            employees = employeesRes.employees;
+          }
+
+          const empMap = {};
+          if (Array.isArray(employees)) {
+            employees.forEach(emp => {
+              const key = emp && (emp.id || emp.user_id);
+              if (!key) return;
+              const firstName = emp.first_name || '';
+              const lastName = emp.last_name || '';
+              const combinedName = (emp.name || `${firstName} ${lastName}`).trim();
+              empMap[String(key)] = {
+                name: combinedName || emp.username || '',
+                username: emp.username || '',
+                role: emp.role || '',
+                department: emp.department || emp.department_name || ''
+              };
+            });
+          }
+
+          const visibleTaskIds = $('.task-card:visible').map(function() {
+            return String($(this).data('task-id'));
+          }).get().filter(Boolean);
+          const idSet = visibleTaskIds.length ? new Set(visibleTaskIds) : null;
+
+          const tasksToExport = (Array.isArray(allTasksCache) ? allTasksCache : []).filter(task => {
+            if (!task || task.id === undefined || task.id === null) return false;
+            if (String(task.id).startsWith('temp-')) return false;
+            return !idSet || idSet.has(String(task.id));
+          });
+
+          if (tasksToExport.length === 0) {
+            alert('No tasks available for export.');
+            return;
+          }
+
+          const formatDateForExport = (dateString) => {
+            if (!dateString) return '';
+            const dateObj = parseIsoDate(dateString);
+            if (dateObj && !isNaN(dateObj.getTime())) {
+              return dateObj.toISOString().split('T')[0];
+            }
+            const parsed = new Date(dateString);
+            return isNaN(parsed.getTime()) ? '' : parsed.toISOString().split('T')[0];
+          };
+
+          const resolveAssigneeNames = (task) => {
+            const names = [];
+            if (task.assigned_to_name) {
+              names.push(task.assigned_to_name);
+            }
+            const rawIds = task.assigned_to ? String(task.assigned_to).split(',').map(id => id.trim()).filter(Boolean) : [];
+            rawIds.forEach(id => {
+              const emp = empMap[id];
+              if (emp && emp.name) {
+                names.push(emp.name);
+              }
+            });
+            if (names.length === 0 && task.assigned_to_username) {
+              names.push(task.assigned_to_username);
+            }
+            if (names.length === 0 && rawIds.length === 0 && task.assigned_to) {
+              names.push(String(task.assigned_to));
+            }
+            return [...new Set(names.filter(Boolean))].join(', ');
+          };
+
+          const resolveDepartment = (task) => {
+            if (task.department) return task.department;
+            if (task.assigned_to_department) return task.assigned_to_department;
+            const ids = task.assigned_to ? String(task.assigned_to).split(',').map(id => id.trim()).filter(Boolean) : [];
+            for (const id of ids) {
+              if (empMap[id] && empMap[id].department) {
+                return empMap[id].department;
+              }
+            }
+            return '';
+          };
+
+          const resolveAttachments = (task) => {
+            if (!task.attachments) return '';
+            return task.attachments
+              .split(',')
+              .map(file => file.trim())
+              .filter(Boolean)
+              .join('; ');
+          };
+
+          const exportRows = tasksToExport.map(task => ({
+            'Task Title': task.title || '',
+            'Description': task.description || '',
+            'Status': task.status || '',
+            'Priority': task.priority || '',
+            'Assign To (HODs & Employees)': resolveAssigneeNames(task),
+            'Department': resolveDepartment(task),
+            'Assignment Date': formatDateForExport(task.from_date),
+            'In Progress Date': formatDateForExport(task.in_progress_date),
+            'Due Date': formatDateForExport(task.due_date),
+            'Task Attachments / File Upload': resolveAttachments(task)
+          }));
+
+          const ws = XLSX.utils.json_to_sheet(exportRows, {
+            header: [
+              'Task Title',
+              'Description',
+              'Status',
+              'Priority',
+              'Assign To (HODs & Employees)',
+              'Department',
+              'Assignment Date',
+              'In Progress Date',
+              'Due Date',
+              'Task Attachments / File Upload'
+            ]
+          });
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, 'Tasks');
+          XLSX.writeFile(wb, 'tasks_export.xlsx');
+        }).fail(function() {
+          alert('Failed to load employee details for export. Please try again.');
+        });
+      });
+
+      // Import Excel functionality
+      $('#importExcelBtn').on('click', function() {
+        $('#importExcelModal').modal('show');
+      });
+
+      $('#importBtn').on('click', function() {
+        const fileInput = document.getElementById('excelFile');
+        const file = fileInput.files[0];
+        
+        if (!file) {
+          alert('Please select an Excel file');
+          return;
+        }
+        
+        // Show progress
+        $('#importProgress').removeClass('d-none');
+        $('#importResult').addClass('d-none');
+        $('#progressBar').css('width', '0%');
+        $('#progressText').text('Reading Excel file...');
+        
+        // Read Excel file
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            
+            // Get first sheet
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            
+            // Convert to JSON
+            const jsonData = XLSX.utils.sheet_to_json(worksheet);
+            
+            if (jsonData.length === 0) {
+              alert('No data found in Excel file');
+              $('#importProgress').addClass('d-none');
+              return;
+            }
+            
+            $('#progressText').text(`Found ${jsonData.length} rows. Processing...`);
+            $('#progressBar').css('width', '30%');
+            
+            // Send to server for processing
+            processExcelData(jsonData);
+            
+          } catch (error) {
+            console.error('Error reading Excel file:', error);
+            alert('Error reading Excel file: ' + error.message);
+            $('#importProgress').addClass('d-none');
+          }
+        };
+        
+        reader.readAsArrayBuffer(file);
+      });
+      
+      function processExcelData(data) {
+        $('#progressText').text('Saving tasks to database...');
+        $('#progressBar').css('width', '50%');
+        
+        $.ajax({
+          url: 'import_tasks_from_excel.php',
+          method: 'POST',
+          data: JSON.stringify({ tasks: data }),
+          contentType: 'application/json',
+          dataType: 'json'
+        })
+        .done(function(response) {
+          $('#progressBar').css('width', '100%');
+          $('#progressText').text('Import completed!');
+          $('#importProgress').addClass('d-none');
+          $('#importResult').removeClass('d-none');
+          
+          if (response.success) {
+            $('#successCount').text(response.inserted);
+            if (response.errors && response.errors.length > 0) {
+              $('#errorDetails').removeClass('d-none');
+              $('#errorText').text(response.errors.join(', '));
+            } else {
+              $('#errorDetails').addClass('d-none');
+            }
+            
+            // Refresh tasks after a short delay
+            setTimeout(function() {
+              loadTasks();
+            }, 2000);
+          } else {
+            alert('Import failed: ' + response.error);
+          }
+        })
+        .fail(function(xhr, status, error) {
+          alert('Import request failed: ' + error);
+          $('#importProgress').addClass('d-none');
+        });
+      }
+
+
+      // Function to trigger auto-update (HR controlled)
+      function triggerAutoUpdate() {
+        if (confirm('This will automatically update task statuses based on dates. Continue?')) {
+          $.ajax({
+            url: 'auto_update_task_status.php',
+            method: 'GET',
+            data: { action: 'both' },
+            dataType: 'json'
+          }).done(function(response) {
+            if (response.success) {
+              let message = 'Auto-update completed successfully!';
+              if (response.updated_count > 0) {
+                message += `\n${response.updated_count} task(s) moved to "In Progress"`;
+              }
+              if (response.overdue_count > 0) {
+                message += `\n${response.overdue_count} overdue task(s) found`;
+              }
+              alert(message);
+              // Refresh the task list
+              loadTasks();
+            } else {
+              alert('Auto-update failed: ' + (response.error || 'Unknown error'));
+            }
+          }).fail(function(xhr, status, error) {
+            alert('Auto-update request failed: ' + error);
+          });
+        }
+      }
+
+
+
+      // Function to update employee performance rating
+      function updateEmployeePerformanceRating(employeeId) {
+        console.log('Updating performance rating for employee ID:', employeeId);
+        
+        // Call the performance rating API to recalculate
+        $.ajax({
+          url: 'calculate_rating_fixed.php',
+          method: 'GET',
+          data: { employee_id: employeeId },
+          dataType: 'json'
+        })
+        .done(function(response) {
+          if (response.success) {
+            console.log('Performance rating updated for employee ID:', employeeId);
+            console.log('New rating:', response.rating);
+            
+            // Show notification to HR
+            showToast(`Performance rating updated for employee (ID: ${employeeId})`);
+          } else {
+            console.error('Failed to update performance rating:', response.error);
+          }
+        })
+        .fail(function(xhr, status, error) {
+          console.error('Error updating performance rating:', error);
+        });
+      }
+
+      // Check user session before loading tasks
+      function checkUserSession() {
+        // CRITICAL: Always fetch User ID from session (don't trust localStorage for ID)
+        console.log('Fetching User ID from session...');
+        $.ajax({
+          url: 'get_current_user_id.php',
+          method: 'GET',
+          dataType: 'json',
+          async: false
+        }).done(function(data) {
+          if (data.success && data.user_id) {
+            console.log('User ID fetched from session:', data.user_id);
+            console.log('User Name from session:', data.name);
+            console.log('User Role from session:', data.role);
+            
+            // Update localStorage with correct values
+            localStorage.setItem('directorId', data.user_id);
+            localStorage.setItem('userId', data.user_id);
+            localStorage.setItem('directorName', data.name);
+            localStorage.setItem('userName', data.name);
+            localStorage.setItem('userRole', data.role);
+            localStorage.setItem('directorUsername', data.username);
+          } else {
+            alert('Session expired. Please login again.');
+            window.location.href = 'login.html';
+            return false;
+          }
+        }).fail(function() {
+          alert('Failed to fetch user session. Please login again.');
+          window.location.href = 'login.html';
+          return false;
+        });
+        
+        // Get user info from localStorage (now updated)
+        const userRole = localStorage.getItem('userRole') || '';
+        const userName = localStorage.getItem('directorName') || localStorage.getItem('userName') || '';
+        const userId = localStorage.getItem('directorId') || localStorage.getItem('userId') || '';
+        
+        console.log('Tasks Page - User Role:', userRole);
+        console.log('Tasks Page - User Name:', userName);
+        console.log('Tasks Page - User ID:', userId);
+        
+        // If no user session, redirect to login
+        if (!userRole || !userName || !userId) {
+          alert('Please login to access tasks.');
+          window.location.href = 'login.html';
+          return false;
+        }
+        
+        // Check if session is properly set by making a test API call
+        $.ajax({
+          url: 'get_logged_in_employee.php',
+          method: 'GET',
+          dataType: 'json'
+        }).done(function(data) {
+          console.log('Session check response:', data);
+          if (data.error) {
+            alert('Session expired. Please login again.');
+            window.location.href = 'login.html';
+            return false;
+          }
+        }).fail(function() {
+          console.log('Session check failed - proceeding anyway');
+        });
+        
+        return true;
+      }
+      
+      // Initial setup with session check
+      if (checkUserSession()) {
+        initializeDepartmentFilter();
+        initializeSortable();
+        loadTasks();
+      }
+    });
+  </script>
+</body>
+</html>

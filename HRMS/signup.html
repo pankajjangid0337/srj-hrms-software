@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="container">
+        <h2>Sign Up</h2>
+        <form onsubmit="handleSignup(event)">
+            <input type="text" id="name" placeholder="Full Name" required />
+            <input type="text" id="designation" placeholder="Designation" required />
+            <!-- Hidden role field to satisfy JS validation -->
+            <input type="hidden" id="signup-role" value="Employee" />
+
+            <input type="text" id="aadhaar" placeholder="Aadhaar Number (12 digits)" required pattern="\d{12}"
+                title="12 digit Aadhaar number" />
+
+            <input type="text" id="username-signup" placeholder="Username" required />
+            <input type="password" id="password-signup" placeholder="Password" required />
+
+            <button type="submit">Sign Up</button>
+        </form>
+
+        <div class="switch-link">
+            Already have an account? <a href="login.html">Login</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

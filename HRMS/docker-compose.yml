@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  hrms-web:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: hrms-db"
+      DB_PORT: "3306"
+      DB_NAME: "hrms"
+      DB_USER: "admin"
+      DB_PASSWORD: "Abhi122903"
+    depends_on:
+      - hrms-db
+
+  hrms-db:
+    image: mysql:8.0
+    container_name: hrms-db
+    environment:
+      MYSQL_DATABASE: "hrms"
+      MYSQL_USER: "admin"
+      MYSQL_PASSWORD: "Abhi122903"
+      MYSQL_ROOT_PASSWORD: "root123"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:

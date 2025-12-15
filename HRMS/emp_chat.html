@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Communication Hub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    body {
+      background: #f9fafb;
+    }
+    .container {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+    }
+    .sidebar {
+      width: 300px;
+      background: #fff;
+      border-right: 1px solid #eee;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+    }
+    .header h2 {
+      font-size: 20px;
+      color: #333;
+    }
+    .header p {
+      font-size: 12px;
+      color: #777;
+    }
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #eee;
+    }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      color: #333;
+    }
+    .tab.active {
+      background: #f1f5f9;
+      border-bottom: 3px solid #6366f1;
+    }
+    .search-box {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    .contacts {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .contact {
+      padding: 12px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+    .contact:hover {
+      background: #f9f9f9;
+    }
+    .contact img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 15px;
+    }
+    .contact-name {
+      font-weight: 500;
+      color: #333;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-header {
+      padding: 15px 20px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background: #f3f4f6;
+    }
+    .message {
+      margin-bottom: 12px;
+      padding: 10px 15px;
+      background: #fff;
+      border-radius: 8px;
+      max-width: 60%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .message.sent {
+      align-self: flex-end;
+      background: #e0e7ff;
+      margin-left: auto;
+    }
+    .message.received {
+      align-self: flex-start;
+    }
+    .message-content {
+      margin-bottom: 8px;
+    }
+    .file-attachment {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 10px;
+      margin-top: 8px;
+      background: #f8f9fa;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .file-attachment:hover {
+      background: #e9ecef;
+    }
+    .file-icon {
+      font-size: 20px;
+      margin-right: 8px;
+      color: #6366f1;
+    }
+    .file-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .file-name {
+      font-weight: 500;
+      color: #333;
+      flex: 1;
+    }
+    .file-size {
+      font-size: 12px;
+      color: #666;
+    }
+    .image-attachment {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 6px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .chat-input-area {
+      padding: 10px 20px;
+      background: #fff;
+      border-top: 1px solid #eee;
+      display: flex;
+      align-items: center;
+    }
+    .chat-input-area input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    .chat-input-area button {
+      margin-left: 10px;
+      padding: 10px 20px;
+      border: none;
+      background: #6366f1;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chat-input-area button:hover {
+      background: #5855eb;
+    }
+    .attach-btn {
+      padding: 10px 12px !important;
+      background: #f3f4f6 !important;
+      color: #6366f1 !important;
+      border: 1px solid #ddd !important;
+    }
+    .attach-btn:hover {
+      background: #e5e7eb !important;
+    }
+    .selected-file {
+      background: #e0e7ff;
+      border: 1px solid #6366f1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 5px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .selected-file .file-name {
+      flex: 1;
+      margin-right: 10px;
+    }
+    .remove-file {
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .placeholder {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: #888;
+    }
+    .placeholder i {
+      font-size: 50px;
+      margin-bottom: 10px;
+    }
+
+    /* Meeting styles */
+    .meeting-item {
+      background: #fff;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      border-left: 4px solid #6366f1;
+    }
+    .meeting-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .meeting-title {
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+    .meeting-status {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .status-scheduled {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .status-accepted {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .status-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .meeting-details {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    .meeting-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .meeting-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-primary {
+      background: #6366f1;
+      color: white;
+    }
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+    .btn-warning {
+      background: #f59e0b;
+      color: white;
+    }
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+    .meeting-form {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+      color: #333;
+      font-size: 13px;
+    }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    .meeting-tabs {
+      display: flex;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #eee;
+    }
+    .meeting-tab {
+      padding: 10px 15px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #666;
+      border-bottom: 2px solid transparent;
+    }
+    .meeting-tab.active {
+      color: #6366f1;
+      border-bottom-color: #6366f1;
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 14px;
+      background: #eef2ff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      color: #4f46e5;
+      font-weight: 600;
+    }
+
+    /* New styles for message actions */
+    .pinned-header {
+      background: #f0fdf4;
+      color: #166534;
+      padding: 8px 15px;
+      margin: 10px 0;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .message.pinned {
+      border-left: 3px solid #10b981;
+      background-color: #f0fdf4;
+    }
+
+    .message-actions {
+      display: none;
+      text-align: right;
+      margin-top: 5px;
+    }
+
+    .message:hover .message-actions {
+      display: block;
+    }
+
+    .edit-btn {
+      background: #e0e7ff;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      color: #4f46e5;
+    }
+
+    .delete-btn {
+      background: #fee2e2;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      color: #dc2626;
+      margin-left: 5px;
+    }
+
+    .pin-btn {
+      background: #ecfdf5;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      color: #059669;
+      margin-left: 5px;
+    }
+
+    .edit-btn:hover {
+      background: #c7d2fe;
+    }
+
+    .delete-btn:hover {
+      background: #fecaca;
+    }
+
+    .pin-btn:hover {
+      background: #d1fae5;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="header">
+      <h2>Employee Hub</h2>
+      <p>Connect with HR Department</p>
+    </div>
+    <div class="tabs">
+      <div class="tab active">👥 HR Chat</div>
+      <div class="tab">📅 My Meetings</div>
+    </div>
+    <div class="contacts" id="contactList">
+      <div class="contact" id="hrContact">
+        <img src="https://ui-avatars.com/api/?name=HR+Admin&background=6366f1&color=fff&rounded=true&size=40" alt="Profile" />
+        <div class="contact-name">HR Department</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Chat Area -->
+  <div class="main" id="mainChat">
+    <div class="placeholder" id="placeholder">
+      <i class="fas fa-comment-dots"></i>
+      <h3>HR Communication</h3>
+      <p>Click on HR Department to start chatting</p>
+    </div>
+  </div>
+
+  <!-- User info -->
+  <div class="top-bar" id="employeeName">Employee</div>
+</div>
+
+<script>
+  const mainChat = document.getElementById("mainChat");
+  const hrContact = document.getElementById("hrContact");
+  const employeeNameElement = document.getElementById("employeeName");
+  let selectedFile = null;
+
+  // Get current employee name (in a real app, this would come from authentication)
+  function getEmployeeName() {
+    // This would normally come from your authentication system
+    // For demo, we'll use a prompt
+    const storedName = localStorage.getItem('employeeName');
+    if (storedName) return storedName;
+    
+    const name = prompt("Please enter your full name:");
+    if (name) {
+      localStorage.setItem('employeeName', name);
+      return name;
+    }
+    return "Employee";
+  }
+
+  // Set employee name in UI
+  const employeeName = getEmployeeName();
+  employeeNameElement.textContent = employeeName;
+
+  // Use localStorage to remember last opened tab
+  function setLastTab(tab) {
+    localStorage.setItem('lastTab', tab);
+  }
+  function getLastTab() {
+    return localStorage.getItem('lastTab') || 'chat';
+  }
+
+  function renderChat() {
+    mainChat.innerHTML = `
+      <div class="chat-header">HR Department</div>
+      <div class="chat-box" id="chatBox"></div>
+      <div id="selectedFileContainer"></div>
+      <form class="chat-input-area" id="chatForm" enctype="multipart/form-data" onsubmit="return false;">
+        <input type="text" id="chatInput" placeholder="Type a message..." aria-label="Type a message">
+        <input type="file" id="chatFile" name="file" style="display:none;" accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx,.zip,.txt" title="Attach a file">
+        <button type="button" id="attachFileBtn" class="attach-btn" title="Attach File"><i class="fa fa-paperclip"></i></button>
+        <button type="submit" title="Send Message">Send</button>
+      </form>
+    `;
+    
+    // Add event listeners
+    document.getElementById('attachFileBtn').addEventListener('click', () => {
+      document.getElementById('chatFile').click();
+    });
+    
+    document.getElementById('chatFile').addEventListener('change', handleFileSelect);
+    
+    loadMessages();
+
+    // Add form submit handler
+    document.getElementById('chatForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      sendMessage();
+    });
+  }
+
+  function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (file) {
+      selectedFile = file;
+      displaySelectedFile(file);
+    }
+  }
+
+  function displaySelectedFile(file) {
+    const container = document.getElementById('selectedFileContainer');
+    container.innerHTML = `
+      <div class="selected-file">
+        <span class="file-name">📎 ${file.name} (${formatFileSize(file.size)})</span>
+        <button type="button" class="remove-file" onclick="removeSelectedFile()">✕</button>
+      </div>
+    `;
+  }
+
+  function removeSelectedFile() {
+    selectedFile = null;
+    document.getElementById('selectedFileContainer').innerHTML = '';
+    document.getElementById('chatFile').value = '';
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  function getFileIcon(fileType) {
+    if (fileType && fileType.startsWith('image/')) return '🖼️';
+    if (fileType && fileType.includes('pdf')) return '📄';
+    if (fileType && (fileType.includes('word') || fileType.includes('document'))) return '📝';
+    if (fileType && (fileType.includes('excel') || fileType.includes('spreadsheet'))) return '📊';
+    if (fileType && (fileType.includes('zip') || fileType.includes('rar'))) return '📦';
+    return '📎';
+  }
+
+  function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const message = input.value.trim();
+    
+    if ((!message && !selectedFile)) return;
+
+    const chatBox = document.getElementById("chatBox");
+    const msgDiv = document.createElement("div");
+    msgDiv.className = "message sent";
+    
+    let messageContent = '';
+    if (message) {
+      messageContent += `<div class="message-content">${message}</div>`;
+    }
+    
+    if (selectedFile) {
+      if (selectedFile.type.startsWith('image/')) {
+        messageContent += `<img src="${URL.createObjectURL(selectedFile)}" class="image-attachment" alt="${selectedFile.name}">`;
+      } else {
+        messageContent += `
+          <div class="file-attachment">
+            <div class="file-info">
+              <span class="file-icon">${getFileIcon(selectedFile.type)}</span>
+              <span class="file-name">${selectedFile.name}</span>
+              <span class="file-size">${formatFileSize(selectedFile.size)}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+    
+    msgDiv.innerHTML = messageContent;
+    chatBox.appendChild(msgDiv);
+    input.value = "";
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // Send message with file
+    const formData = new FormData();
+    formData.append('sender', employeeName);
+    formData.append('receiver', 'HR Admin');
+    formData.append('message', message);
+    if (selectedFile) {
+      formData.append('file', selectedFile);
+    }
+
+    fetch("emp_save_message.php", {
+      method: "POST",
+      body: formData
+    })
+    .then(res => res.text())
+    .then(response => {
+      console.log('emp_save_message.php response:', response);
+      if (response === 'success') {
+        console.log('Message sent successfully!');
+        removeSelectedFile();
+        // After sending, reload messages to get file path from server
+        loadMessages();
+      } else {
+        console.error('Failed to send message:', response);
+        alert('Failed to send message: ' + response);
+      }
+    })
+    .catch(error => {
+      console.error('Error sending message:', error);
+      alert('Error sending message: ' + error.message);
+    });
+  }
+
+  function loadMessages() {
+    fetch(`emp_get_messages.php?sender=HR Admin&receiver=${encodeURIComponent(employeeName)}`)
+      .then(res => res.json())
+      .then(data => {
+        const chatBox = document.getElementById("chatBox");
+        chatBox.innerHTML = "";
+        
+        // First show pinned messages
+        const pinnedMessages = data.filter(msg => msg.pinned);
+        if (pinnedMessages.length > 0) {
+            const pinnedHeader = document.createElement("div");
+            pinnedHeader.className = "pinned-header";
+            pinnedHeader.innerHTML = "📌 Pinned Messages";
+            chatBox.appendChild(pinnedHeader);
+            
+            pinnedMessages.forEach(msg => renderSingleMessage(msg, chatBox));
+        }
+        
+        // Then show regular messages
+        const regularMessages = data.filter(msg => !msg.pinned);
+        regularMessages.forEach(msg => renderSingleMessage(msg, chatBox));
+        
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
+  }
+
+  function renderSingleMessage(msg, container) {
+    const div = document.createElement("div");
+    div.className = "message " + (msg.sender === employeeName ? "sent" : "received");
+    div.dataset.messageId = msg.id;
+    
+    if (msg.pinned) {
+        div.classList.add("pinned");
+    }
+    
+    let messageContent = '';
+    if (msg.message) {
+        messageContent += `<div class="message-content">${msg.message}</div>`;
+    }
+    
+    if (msg.file_path) {
+        if (msg.file_type && msg.file_type.startsWith('image/')) {
+            messageContent += `<img src="${msg.file_path}" class="image-attachment" alt="${msg.file_name}" onclick="openFile('${msg.file_path}')">`;
+        } else {
+            messageContent += `
+              <div class="file-attachment" onclick="openFile('${msg.file_path}')">
+                <div class="file-info">
+                  <span class="file-icon">${getFileIcon(msg.file_type)}</span>
+                  <span class="file-name">${msg.file_name}</span>
+                  <span class="file-size">${formatFileSize(msg.file_size)}</span>
+                </div>
+              </div>
+            `;
+        }
+    }
+    
+    div.innerHTML = messageContent;
+    container.appendChild(div);
+  }
+
+  function openFile(filePath) {
+    window.open(filePath, '_blank');
+  }
+
+  // Meetings functionality
+  function renderMeetings() {
+    mainChat.innerHTML = `
+      <div class="chat-header">📅 My Meetings</div>
+      <div class="chat-box" style="padding: 20px;">
+        <div class="meeting-tabs">
+          <div class="meeting-tab active" onclick="switchMeetingTab('upcoming')">Upcoming</div>
+          <div class="meeting-tab" onclick="switchMeetingTab('requests')">Request Meeting</div>
+        </div>
+        
+        <div id="upcoming" class="meeting-content">
+          <div id="upcomingMeetingsList">
+            <!-- Meetings will be loaded here -->
+          </div>
+        </div>
+        
+        <div id="requests" class="meeting-content" style="display: none;">
+          <div class="meeting-form">
+            <h4 style="margin-bottom: 15px; color: #333;">Request a Meeting with HR</h4>
+            <form id="meetingRequestForm">
+              <div class="form-group">
+                <label for="meetingTitle">Meeting Title</label>
+                <input type="text" id="meetingTitle" placeholder="Enter meeting purpose" required>
+              </div>
+              <div class="form-group">
+                <label for="meetingDateTime">Preferred Date & Time</label>
+                <input type="datetime-local" id="meetingDateTime" placeholder="Select date and time" required>
+              </div>
+              <div class="form-group">
+                <label for="meetingDuration">Duration (minutes)</label>
+                <input type="number" id="meetingDuration" min="15" max="120" value="30" placeholder="Enter duration in minutes" required>
+              </div>
+              <div class="form-group">
+                <label for="meetingDescription">Description</label>
+                <textarea id="meetingDescription" placeholder="Explain the purpose of the meeting..." required></textarea>
+              </div>
+              <button type="submit" class="meeting-btn btn-primary">Send Request</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    // Load upcoming meetings
+    loadUpcomingMeetings();
+    
+    // Add form submit handler
+    document.getElementById('meetingRequestForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      requestMeeting();
+    });
+  }
+
+  function loadUpcomingMeetings() {
+    // In a real app, this would fetch from the server
+    // For demo, we'll use mock data
+    const meetings = [
+      {
+        id: 1,
+        title: "Annual Performance Review",
+        date: "2024-12-15T14:00:00",
+        duration: 45,
+        status: "scheduled",
+        link: "https://zoom.us/j/123456789",
+        description: "Discussion of annual performance and goals for next year"
+      },
+      {
+        id: 2,
+        title: "Benefits Update",
+        date: "2024-12-20T10:30:00",
+        duration: 30,
+        status: "scheduled",
+        link: "https://teams.microsoft.com/l/meetup-join/12345",
+        description: "Overview of new benefits package"
+      }
+    ];
+    
+    const container = document.getElementById('upcomingMeetingsList');
+    container.innerHTML = '';
+    
+    if (meetings.length === 0) {
+      container.innerHTML = '<div style="text-align:center;color:#666;padding:20px;">No upcoming meetings scheduled</div>';
+      return;
+    }
+    
+    meetings.forEach(meeting => {
+      const meetingDate = new Date(meeting.date);
+      const formattedDate = meetingDate.toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      
+      const meetingItem = document.createElement('div');
+      meetingItem.className = 'meeting-item';
+      meetingItem.innerHTML = `
+        <div class="meeting-header">
+          <span class="meeting-title">${meeting.title}</span>
+          <span class="meeting-status status-scheduled">Scheduled</span>
+        </div>
+        <div class="meeting-details">
+          📅 ${formattedDate}<br>
+          ⏱️ Duration: ${meeting.duration} minutes<br>
+          📋 ${meeting.description}
+        </div>
+        <div class="meeting-actions">
+          <button class="meeting-btn btn-primary" onclick="joinMeeting('${meeting.link}')">Join Meeting</button>
+          <button class="meeting-btn btn-warning" onclick="rescheduleMeeting(${meeting.id})">Reschedule</button>
+          <button class="meeting-btn btn-danger" onclick="cancelMeeting(${meeting.id})">Cancel</button>
+        </div>
+      `;
+      container.appendChild(meetingItem);
+    });
+  }
+
+  function requestMeeting() {
+    const title = document.getElementById('meetingTitle').value;
+    const dateTime = document.getElementById('meetingDateTime').value;
+    const duration = document.getElementById('meetingDuration').value;
+    const description = document.getElementById('meetingDescription').value;
+    
+    if (!title || !dateTime || !duration || !description) {
+      alert('Please fill all required fields');
+      return;
+    }
+    
+    // Here you would typically send to server
+    alert('Meeting request sent to HR! You will be notified when they respond.');
+    
+    // Reset form
+    document.getElementById('meetingRequestForm').reset();
+    
+    // Switch back to upcoming tab
+    switchMeetingTab('upcoming');
+  }
+
+  function joinMeeting(link) {
+    window.open(link, '_blank');
+  }
+
+  function rescheduleMeeting(meetingId) {
+    const newDateTime = prompt('Enter new preferred date and time (YYYY-MM-DD HH:MM):');
+    if (newDateTime) {
+      alert('Reschedule request sent to HR!');
+    }
+  }
+
+  function cancelMeeting(meetingId) {
+    if (confirm('Are you sure you want to cancel this meeting?')) {
+      // In a real app, this would send to server
+      alert('Cancellation request sent to HR!');
+    }
+  }
+
+  function switchMeetingTab(tab) {
+    // Update tab styling
+    document.querySelectorAll('.meeting-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Show/hide content
+    document.querySelectorAll('.meeting-content').forEach(c => c.style.display = 'none');
+    document.getElementById(tab).style.display = 'block';
+  }
+
+  // Tab logic
+  const tabs = document.querySelectorAll(".tab");
+  function setActiveTab(type) {
+    tabs.forEach(tab => tab.classList.remove("active"));
+    if (type === "chat") tabs[0].classList.add("active");
+    if (type === "meetings") tabs[1].classList.add("active");
+    setLastTab(type);
+  }
+
+  tabs[0].addEventListener("click", () => {
+    setActiveTab("chat");
+    renderChat();
+  });
+  
+  tabs[1].addEventListener("click", () => {
+    setActiveTab("meetings");
+    renderMeetings();
+  });
+
+  // HR contact click handler
+  hrContact.addEventListener('click', () => {
+    setActiveTab("chat");
+    renderChat();
+  });
+
+  // On page load, restore last opened tab
+  window.addEventListener('DOMContentLoaded', function() {
+    const lastTab = getLastTab();
+    if (lastTab === 'chat') {
+      setActiveTab("chat");
+      renderChat();
+    } else {
+      setActiveTab("meetings");
+      renderMeetings();
+    }
+  });
+
+  // Poll for new messages every 3 seconds
+  setInterval(loadMessages, 3000);
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,24 @@
+-- SQL Query to Create Admin User: Pankaj
+-- Password: pankaj@2411
+-- IMPORTANT: You need to get the password hash first!
+--
+-- Step 1: Open this URL in your browser:
+-- http://localhost/HRMS%20(2)/HRMS/create_admin_user.php
+-- OR
+-- http://localhost/create_admin_user.php
+--
+-- Step 2: Copy the SQL query shown on that page
+-- Step 3: Run it in phpMyAdmin
+--
+-- ALTERNATIVELY, if you want to generate hash manually, use this PHP code:
+-- <?php echo password_hash('pankaj@2411', PASSWORD_DEFAULT); ?>
+--
+-- Then use this template (replace PASSWORD_HASH with the hash from above):
+--
+INSERT INTO users (name, username, password, role, designation) 
+VALUES ('Pankaj', 'Pankaj', 'PASSWORD_HASH', 'Admin', 'Administrator');
+
+-- Example structure (DO NOT USE THIS - password hash is placeholder):
+-- INSERT INTO users (name, username, password, role, designation) 
+-- VALUES ('Pankaj', 'Pankaj', '$2y$10$example.hash.here', 'Admin', 'Administrator');
+

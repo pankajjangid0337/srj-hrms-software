@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRMS Portal - Employee Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --primary: #3498db;
+      --secondary: #2c3e50;
+      --light: #f8f9fa;
+      --dark: #343a40;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --sidebar-width: 250px;
+      --sidebar-bg: linear-gradient(135deg, var(--secondary), var(--primary));
+      --card-bg: #ffffff;
+      --text-color: #333333;
+      --text-light: #7f8c8d;
+      --border-color: #ecf0f1;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Star rating styles */
+.star-rating {
+    color: gold;
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+}
+
+/* Fade in animation for performance rating */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+    
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: #f5f7fa;
+      color: var(--text-color);
+    }
+    
+    /* Sidebar Styles */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: white;
+      padding: 20px 0;
+      height: 100vh;
+      position: fixed;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .logo {
+      text-align: center;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .logo h2 {
+      font-size: 1.5rem;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    
+    .logo p {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    
+    .nav-menu {
+      margin-top: 30px;
+    }
+    
+    .nav-item {
+      padding: 12px 20px;
+      margin: 5px 0;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      border-radius: 4px;
+    }
+    
+    .nav-item:hover, .nav-item.active {
+      background-color: rgba(255,255,255,0.1);
+      border-left: 4px solid white;
+    }
+    
+    .nav-item i {
+      margin-right: 10px;
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .user-profile {
+      position: absolute;
+      bottom: 20px;
+      width: calc(100% - 40px);
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin: 0 20px;
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+    }
+    
+    .user-info h4 {
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+      font-weight: 500;
+    }
+    
+    .user-info p {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    
+    .sign-out {
+      margin-left: auto;
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.3s;
+    }
+    
+    .sign-out:hover {
+      opacity: 1;
+    }
+    
+    /* Main Content Styles */
+    .main-content {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      padding: 25px;
+      background-color: #f5f7fa;
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+    
+    .greeting h1 {
+      font-size: 1.8rem;
+      color: var(--dark);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    
+    .greeting p {
+      color: var(--text-light);
+      font-size: 0.95rem;
+    }
+    
+    .date-card {
+      background: var(--card-bg);
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      text-align: center;
+      min-width: 120px;
+    }
+    
+    .date-card .day {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+    
+    .date-card .date {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    /* Dashboard Cards */
+    .dashboard-cards {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 30px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+    
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      min-width: 250px;
+      flex: 1;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .card-header h3 {
+      font-size: 1.1rem;
+      color: var(--dark);
+      font-weight: 600;
+    }
+    
+    .card-header i {
+      font-size: 1.3rem;
+    }
+    
+    .card-body {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .stat {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: var(--dark);
+    }
+    
+    .stat-description {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    .progress-container {
+      margin-top: 15px;
+    }
+    
+    .progress-bar {
+      height: 6px;
+      background-color: #e9ecef;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 5px;
+    }
+    
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    
+    .action-btn {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 1px solid var(--border-color);
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border-color: var(--primary);
+    }
+    
+    .action-btn i {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(to right, var(--secondary), var(--primary));
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      font-size: 1.2rem;
+    }
+    
+    .action-btn span {
+      font-weight: 500;
+    }
+    
+    /* Section Cards */
+    .additional-sections {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .section-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid var(--border-color);
+    }
+
+    .section-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .section-card h3 {
+      font-size: 1.1rem;
+      color: var(--dark);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .section-card h3 i {
+      margin-right: 10px;
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+
+    .item-container {
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .item-container::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .item-container::-webkit-scrollbar-thumb {
+      background-color: var(--primary);
+      border-radius: 10px;
+    }
+
+    .project-item, .todo-item, .notice-item, .holiday-item, .activity-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .project-item:last-child, .todo-item:last-child, 
+    .notice-item:last-child, .holiday-item:last-child,
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-content {
+      flex: 1;
+    }
+
+    .item-title {
+      font-weight: 500;
+      margin-bottom: 3px;
+      color: var(--dark);
+    }
+
+    .item-date {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .delete-btn {
+      color: var(--danger);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      opacity: 0.7;
+      transition: opacity 0.3s;
+      padding: 5px;
+    }
+
+    .delete-btn:hover {
+      opacity: 1;
+    }
+
+    .project-progress {
+      width: 80px;
+      height: 5px;
+      background-color: #e9ecef;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-left: 15px;
+    }
+
+    .project-progress-bar {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 5px;
+    }
+
+    .todo-checkbox {
+      margin-right: 10px;
+      cursor: pointer;
+    }
+
+    .add-item-form {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+    }
+    
+    .add-item-form input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      font-size: 0.9rem;
+      transition: border-color 0.3s;
+    }
+    
+    .add-item-form input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    
+    .add-item-form button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 15px;
+    }
+    
+    .loading-notices, .no-notices {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-light);
+      font-style: italic;
+    }
+    
+    .loading-notices {
+      color: var(--primary);
+    }
+    
+    .add-item-form button {
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+    
+    .add-item-form button:hover {
+      background: var(--secondary);
+    }
+
+    .view-all {
+      text-align: right;
+      margin-top: 15px;
+      color: var(--primary);
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-block;
+      float: right;
+    }
+
+    .view-all:hover {
+      text-decoration: underline;
+    }
+
+    /* Notifications Card */
+    .notifications-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .notifications-card .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .notifications-card .card-header h3 {
+      font-size: 1.1rem;
+      color: var(--dark);
+      font-weight: 600;
+    }
+
+    .notifications-card .card-header i {
+      color: var(--primary);
+      font-size: 1.3rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      color: var(--text-light);
+      padding: 30px 0;
+      font-size: 0.9rem;
+    }
+
+    /* Notice Board Styles */
+    .notice-board-section {
+      margin-top: 30px;
+    }
+    
+    .notice-board-card {
+      background: var(--card-bg);
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid var(--border-color);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .notice-board-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+    
+    .notice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f8f9fa;
+    }
+    
+    .notice-header h3 {
+      font-size: 1.3rem;
+      color: var(--dark);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+    
+    .notice-header h3 i {
+      margin-right: 10px;
+      color: var(--primary);
+      font-size: 1.4rem;
+    }
+    
+    .notice-stats {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      padding: 8px 15px;
+      background: #f8f9fa;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--text-color);
+      font-weight: 500;
+    }
+    
+    .stat-badge i {
+      margin-right: 5px;
+      color: var(--primary);
+    }
+    
+    .stat-badge.urgent {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .stat-badge.urgent i {
+      color: #ffc107;
+    }
+    
+    .notice-container {
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+    
+    .notice-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .notice-container::-webkit-scrollbar-thumb {
+      background-color: var(--primary);
+      border-radius: 10px;
+    }
+    
+    .notice-item {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--primary);
+      transition: all 0.3s ease;
+    }
+    
+    .notice-item:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+    }
+    
+    .notice-item.urgent {
+      border-left-color: #ffc107;
+      background: #fff3cd;
+    }
+    
+    .notice-item.urgent:hover {
+      background: #ffeaa7;
+    }
+    
+    .notice-item .item-title {
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 5px;
+      font-size: 0.95rem;
+    }
+    
+    .notice-item .item-date {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+    
+    .loading-notices {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+    
+    .loading-notices i {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    
+    .loading-notices p {
+      margin: 0;
+      font-style: italic;
+    }
+    
+    .no-notices {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+      font-style: italic;
+    }
+    
+    .no-notices::before {
+      content: "📢";
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+    
+    .notice-footer {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+    }
+    
+    .view-all-notices {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 20px;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 25px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .view-all-notices:hover {
+      background: var(--secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .view-all-notices i {
+      margin-left: 8px;
+      transition: transform 0.3s ease;
+    }
+    
+    .view-all-notices:hover i {
+      transform: translateX(3px);
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 1200px) {
+      .notice-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+      
+      .notice-stats {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 70px;
+        overflow: hidden;
+      }
+      
+      .sidebar .logo h2, 
+      .sidebar .logo p,
+      .sidebar .nav-item span,
+      .sidebar .user-info {
+        display: none;
+      }
+      
+      .sidebar .logo {
+        padding: 15px 0;
+      }
+      
+      .sidebar .nav-item {
+        justify-content: center;
+        padding: 15px 0;
+      }
+      
+      .sidebar .nav-item i {
+        margin-right: 0;
+      }
+      
+      .main-content {
+        margin-left: 70px;
+      }
+      
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+      
+      .date-card {
+        align-self: flex-end;
+      }
+      
+      .additional-sections {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .dashboard-cards {
+        flex-direction: column;
+      }
+      
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <i class="fas fa-user-tie" style="font-size: 2rem;"></i>
+      <h2>HRMS Portal</h2>
+      <p>Employee Dashboard</p>
+    </div>
+    
+    <div class="nav-menu">
+      <div class="nav-item active">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="window.location.href='emp_tasks.html'">
+        <i class="fas fa-tasks"></i>
+        <span>My Tasks</span>
+      </div>
+      <div class="nav-item" onclick="window.location.href='emp_kra.html'">
+        <i class="fas fa-chart-line"></i>
+        <span>My KRA</span>
+      </div>
+      <div class="nav-item" onclick="window.location.href='emp_complaint.html'">
+        <i class="fas fa-bullhorn"></i>
+        <span>Complaint</span>
+      </div>
+      <div class="nav-item" onclick="window.location.href='emp_notice_board.html'">
+        <i class="fas fa-bell"></i>
+        <span>Notice Board</span>
+      </div>
+
+      
+      <!-- <div class="nav-item" onclick="window.location.href='emp_profile.html'">
+        <i class="fas fa-user"></i>
+        <span>My Profile</span>
+      </div>
+      <div class="nav-item" onclick="window.location.href='emp_leave.html'">
+        <i class="fas fa-calendar-alt"></i>
+        <span>My Leave</span>
+      </div>
+      <div class="nav-item" onclick="window.location.href='emp_chat.html'">
+        <i class="fas fa-comments"></i>
+        <span>Chat</span>
+      </div> -->
+      <!-- <div class="nav-item" onclick="window.location.href='emp_payslips.html'">
+        <i class="fas fa-file-invoice-dollar"></i>
+        <span>Payslips</span>
+      </div> -->
+      <div class="nav-item">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </div>
+    </div>
+    
+    <div class="user-profile">
+      <div class="user-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="user-info">
+        <h4 id="empName">Employee Name</h4>
+        <p id="empDesignation">Designation</p>
+      </div>
+      <i class="fas fa-sign-out-alt sign-out" onclick="handleEmpLogout()" style="cursor:pointer;"></i>
+    </div>
+    <script>
+      // Populate employee name and designation from localStorage
+      document.addEventListener("DOMContentLoaded", function() {
+        const empName = localStorage.getItem('employeeName') || 'Employee Name';
+        const empDesignation = localStorage.getItem('employeeDesignation') || 'Designation';
+        document.getElementById('empName').textContent = empName;
+        document.getElementById('empDesignation').textContent = empDesignation;
+      });
+
+      // Optional: Logout function
+      function handleEmpLogout() {
+        localStorage.removeItem('employeeLoggedIn');
+        localStorage.removeItem('employeeId');
+        localStorage.removeItem('employeeName');
+        localStorage.removeItem('employeeUsername');
+        localStorage.removeItem('employeeDesignation');
+        window.location.href = "login.html";
+      }
+    </script>
+  </div>
+  
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="header">
+      <div class="greeting">
+        <h1>Employee Dashboard</h1>
+        <p>
+          Welcome back, <span id="greetEmpName"></span>. Here's your work overview.
+        </p>
+      </div>
+      <script>
+        // Set employee name in greeting from localStorage
+        document.addEventListener("DOMContentLoaded", function() {
+          const empName = localStorage.getItem('employeeName') || 'Employee';
+          const greetNameElem = document.getElementById('greetEmpName');
+          if (greetNameElem) {
+            greetNameElem.textContent = empName;
+          }
+        });
+      </script>
+      
+      <div class="date-card" id="dateCard">
+        <div class="day" id="liveDay"></div>
+        <div class="date" id="liveDate"></div>
+      </div>
+      <script>
+        function updateLiveDateCard() {
+          const now = new Date();
+          const options = { month: 'long', day: 'numeric' };
+          const dayString = now.toLocaleDateString(undefined, options);
+          const weekdayString = now.toLocaleDateString(undefined, { weekday: 'long' });
+          document.getElementById('liveDay').textContent = dayString;
+          document.getElementById('liveDate').textContent = weekdayString;
+        }
+        updateLiveDateCard();
+        setInterval(updateLiveDateCard, 60 * 1000); // update every minute
+      </script>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <div class="action-btn" onclick="window.location.href='emp_leave.html'">
+        <i class="fas fa-calendar-plus"></i>
+        <span>Apply Leave</span>
+      </div>
+      <div class="action-btn" onclick="window.location.href='emp_tasks.html'">
+        <i class="fas fa-tasks"></i>
+        <span>View Tasks</span>
+      </div>
+      <div class="action-btn" onclick="window.location.href='emp_complaint.html'">
+        <i class="fas fa-file-invoice"></i>
+        <span>Complaint</span>
+      </div>
+      <div class="action-btn" onclick="window.location.href='emp_profile.html'">
+        <i class="fas fa-user-edit"></i>
+        <span>Update Profile</span>
+      </div>
+    </div>
+    
+    <!-- Employee Statistics Cards -->
+    <div class="dashboard-cards">
+      <div class="card">
+        <div class="card-header">
+          <h3>Pending Tasks</h3>
+          <i class="fas fa-tasks" style="color: var(--warning);"></i>
+        </div>
+        <div class="card-body">
+          <div class="stat" id="pendingTasksCount">0</div>
+          <div class="stat-description">Tasks to complete</div>
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div class="progress" id="pendingTasksProgress" style="width: 0%; background-color: var(--warning);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>Completed Tasks</h3>
+          <i class="fas fa-check-circle" style="color: var(--success);"></i>
+        </div>
+        <div class="card-body">
+          <div class="stat" id="completedTasksCount">0</div>
+          <div class="stat-description">Tasks completed</div>
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div class="progress" id="completedTasksProgress" style="width: 0%; background-color: var(--success);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>Applied Leaves</h3>
+          <i class="fas fa-calendar-plus" style="color: var(--primary);"></i>
+        </div>
+        <div class="card-body">
+          <div class="stat">8</div>
+          <div class="stat-description">Leave applications</div>
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div class="progress" style="width: 80%; background-color: var(--primary);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>My Remaining Leaves</h3>
+          <i class="fas fa-calendar-check" style="color: var(--secondary);"></i>
+        </div>
+        <div class="card-body">
+          <div class="stat">15</div>
+          <div class="stat-description">Days remaining</div>
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div class="progress" style="width: 85%; background-color: var(--secondary);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>Performance Rating</h3>
+          <i class="fas fa-star" style="color: gold;"></i>
+        </div>
+        <div class="card-body">
+          <div style="font-size: 0.8rem; color: var(--text-light); margin-bottom: 5px; text-align: center;">
+            <span id="employeeNameDisplay">Employee</span>
+          </div>
+          <div class="stat" id="performanceRating">--</div>
+          <div class="stat-description">Overall performance score</div>
+          <div class="progress-container">
+            <div class="progress-bar" style="position: relative;">
+              <div class="progress" id="ratingProgress" style="width: 0%; background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcf7f);" title="Performance Score"></div>
+            </div>
+            <div style="font-size: 0.7rem; color: var(--text-light); margin-top: 3px; text-align: center;">
+              <span id="progressLabel">0% Performance Score</span>
+            </div>
+          </div>
+          <small id="ratingDetails" style="font-size: 0.8rem; color: var(--text-light); margin-top: 5px; display: block;">
+            <span id="ratingGrade" style="font-weight: bold;"></span> • <span id="ratingScore"></span>
+          </small>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Notice Board Section -->
+    <div class="notice-board-section">
+      <div class="notice-board-card">
+        <div class="notice-header">
+          <h3><i class="fas fa-bullhorn"></i> Notice Board</h3>
+          <div class="notice-stats">
+            <span class="stat-badge">
+              <i class="fas fa-newspaper"></i>
+              <span id="notice-count">5</span> Notices
+            </span>
+            <span class="stat-badge urgent">
+              <i class="fas fa-exclamation-triangle"></i>
+              <span id="urgent-count">2</span> Urgent
+            </span>
+          </div>
+        </div>
+        
+        <div class="notice-container" id="notice-container">
+          <div class="loading-notices">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading notices...</p>
+          </div>
+        </div>
+        
+        <div class="notice-footer">
+          <a href="emp_notice_board.html" class="view-all-notices">
+            <i class="fas fa-arrow-right"></i>
+            View All Notices
+          </a>
+        </div>
+      </div>
+    </div>
+    
+
+  </div>
+
+  <script>
+    // Add functionality to the sidebar navigation
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function() {
+        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+    
+    // Sign out functionality
+    document.querySelector('.sign-out').addEventListener('click', function() {
+      if(confirm('Are you sure you want to sign out?')) {
+        window.location.href = 'login.html';
+      }
+    });
+    
+    // To-Do List checkbox functionality
+    document.querySelectorAll('.todo-checkbox').forEach(checkbox => {
+      checkbox.addEventListener('change', function() {
+        const todoText = this.nextElementSibling.querySelector('.item-title');
+        if(this.checked) {
+          todoText.style.textDecoration = 'line-through';
+          todoText.style.color = 'var(--text-light)';
+        } else {
+          todoText.style.textDecoration = 'none';
+          todoText.style.color = 'var(--dark)';
+        }
+      });
+    });
+    
+    // View All functionality
+    document.querySelectorAll('.view-all').forEach(item => {
+      item.addEventListener('click', function() {
+        const sectionTitle = this.parentElement.querySelector('h3').textContent.trim();
+        alert(`View all ${sectionTitle} would be shown here`);
+      });
+    });
+    
+    // Add new task
+    function addItem(type) {
+      if(type !== 'task') return; // Only allow adding tasks for employees
+      
+      const inputField = document.getElementById(`new-${type}`);
+      const container = document.getElementById(`${type}-container`);
+      const itemText = inputField.value.trim();
+      
+      if(itemText) {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        const dateString = `Today, ${timeString}`;
+        
+        const newItem = document.createElement('div');
+        newItem.className = 'todo-item';
+        newItem.innerHTML = `
+          <input type="checkbox" class="todo-checkbox">
+          <div class="item-content">
+            <div class="item-title">${itemText}</div>
+            <div class="item-date">${dateString}</div>
+          </div>
+          <button class="delete-btn" onclick="deleteItem(this, '${type}')">
+            <i class="fas fa-trash"></i>
+          </button>
+        `;
+        
+        // Add event listener to the new checkbox
+        newItem.querySelector('.todo-checkbox').addEventListener('change', function() {
+          const todoText = this.nextElementSibling.querySelector('.item-title');
+          if(this.checked) {
+            todoText.style.textDecoration = 'line-through';
+            todoText.style.color = 'var(--text-light)';
+          } else {
+            todoText.style.textDecoration = 'none';
+            todoText.style.color = 'var(--dark)';
+          }
+        });
+        
+        container.insertBefore(newItem, container.firstChild);
+        inputField.value = '';
+        
+        // In a real application, you would save to database here
+        saveToDatabase(type, itemText, dateString);
+      }
+    }
+    
+    // Delete item
+    function deleteItem(element, type) {
+      if(type !== 'task') return; // Only allow deleting tasks for employees
+      
+      if(confirm('Are you sure you want to delete this task?')) {
+        const item = element.closest(`.${type}-item`);
+        item.remove();
+        
+        // In a real application, you would delete from database here
+        deleteFromDatabase(type, item);
+      }
+    }
+    
+    // Simulate saving to database
+    function saveToDatabase(type, text, date) {
+      // In a real application, you would make an AJAX call to your backend here
+    }
+    
+    // Simulate deleting from database
+    function deleteFromDatabase(type, item) {
+      const text = item.querySelector('.item-title').textContent;
+      // In a real application, you would make an AJAX call to your backend here
+    }
+    
+         // Load Notices for Employee Dashboard
+     function loadNotices() {
+       fetch("get_notices.php")
+         .then(res => res.json())
+         .then(data => {
+           const container = document.getElementById("notice-container");
+           
+           if (data.success && data.notices.length > 0) {
+             container.innerHTML = "";
+             
+             // Update notice count
+             document.getElementById("notice-count").textContent = data.notices.length;
+             
+             // Count urgent notices
+             const urgentCount = data.notices.filter(notice => notice.priority === 'urgent').length;
+             document.getElementById("urgent-count").textContent = urgentCount;
+             
+             data.notices.slice(0, 5).forEach(notice => {
+               const urgentClass = notice.priority === 'urgent' ? 'urgent' : '';
+               const priorityIcon = notice.priority === 'urgent' ? 'fas fa-exclamation-triangle' : 'fas fa-info-circle';
+               const priorityColor = notice.priority === 'urgent' ? '#ffc107' : '#17a2b8';
+               
+               container.innerHTML += `
+                 <div class="notice-item ${urgentClass}">
+                   <div class="item-content">
+                     <div class="item-title">
+                       <i class="${priorityIcon}" style="color: ${priorityColor}; margin-right: 8px;"></i>
+                       ${notice.title}
+                     </div>
+                     <div class="item-date">Posted on ${notice.created_at}</div>
+                   </div>
+                 </div>`;
+             });
+           } else {
+             container.innerHTML = '<div class="no-notices">No notices posted yet.</div>';
+             document.getElementById("notice-count").textContent = "0";
+             document.getElementById("urgent-count").textContent = "0";
+           }
+         })
+         .catch(error => {
+           document.getElementById("notice-container").innerHTML = '<div class="no-notices">Error loading notices.</div>';
+         });
+     }
+    
+         // Load notices when page loads
+     window.addEventListener('load', loadNotices);
+     
+     // Load task counts for dashboard
+     function loadTaskCounts() {
+       fetch("get_employee_task_counts.php")
+         .then(res => res.json())
+         .then(data => {
+           if (data.success) {
+             // Update pending tasks count
+             document.getElementById("pendingTasksCount").textContent = data.pending_tasks;
+             
+             // Update completed tasks count
+             document.getElementById("completedTasksCount").textContent = data.completed_tasks;
+             
+             // Calculate and update progress bars
+             const totalTasks = data.total_tasks;
+             
+             if (totalTasks > 0) {
+               const pendingPercentage = Math.round((data.pending_tasks / totalTasks) * 100);
+               const completedPercentage = Math.round((data.completed_tasks / totalTasks) * 100);
+               
+               document.getElementById("pendingTasksProgress").style.width = pendingPercentage + "%";
+               document.getElementById("completedTasksProgress").style.width = completedPercentage + "%";
+             }
+           } else {
+             // Error loading task counts
+           }
+         })
+         .catch(error => {
+           // Error loading task counts
+         });
+     }
+     
+     // Load task counts when page loads
+     window.addEventListener('load', loadTaskCounts);
+
+     // Function to get grade color
+     function getGradeColor(grade) {
+         switch (grade) {
+             case 'A+':
+             case 'A':
+                 return '#28a745';
+             case 'B+':
+             case 'B':
+                 return '#17a2b8';
+             case 'C+':
+             case 'C':
+                 return '#ffc107';
+             case 'D+':
+             case 'D':
+                 return '#fd7e14';
+             case 'E':
+                 return '#e83e8c';
+             case 'F':
+                 return '#dc3545';
+             default:
+                 return '#6c757d';
+         }
+     }
+
+
+     // Function to get employee name from server
+function getEmployeeName() {
+    return fetch('get_employee_name.php')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.employee_name) {
+                localStorage.setItem('employeeName', data.employee_name);
+                return data.employee_name;
+            } else {
+                return 'Unknown Employee';
+            }
+        })
+        .catch(error => {
+            return 'Unknown Employee';
+        });
+}
+
+// Load performance rating
+function loadPerformanceRating() {
+    try {
+        // Check if required elements exist
+        const performanceRatingEl = document.getElementById("performanceRating");
+        const ratingGradeEl = document.getElementById("ratingGrade");
+        const ratingScoreEl = document.getElementById("ratingScore");
+        const progressBarEl = document.getElementById("ratingProgress");
+        const progressLabelEl = document.getElementById("progressLabel");
+        
+        if (!performanceRatingEl || !ratingGradeEl || !ratingScoreEl) {
+            // Required elements not found - silently return
+            return;
+        }
+        
+        // Get employee name from localStorage or fetch from server
+        let employeeName = localStorage.getItem('employeeName');
+        
+        if (!employeeName || employeeName === 'Unknown Employee') {
+            // Fetch employee name from server
+            getEmployeeName().then(name => {
+                employeeName = name;
+                loadPerformanceRatingWithName(employeeName);
+            });
+            return;
+        }
+        
+        loadPerformanceRatingWithName(employeeName);
+    } catch (error) {
+        // Error in loadPerformanceRating function - silently handle
+    }
+}
+
+// Function to load performance rating with specific employee name
+function loadPerformanceRatingWithName(employeeName) {
+    const performanceRatingEl = document.getElementById("performanceRating");
+    const ratingGradeEl = document.getElementById("ratingGrade");
+    const ratingScoreEl = document.getElementById("ratingScore");
+    const progressBarEl = document.getElementById("ratingProgress");
+    const progressLabelEl = document.getElementById("progressLabel");
+    
+    // Show loading state with employee name
+    performanceRatingEl.innerHTML = `<div style="font-size: 0.9rem; color: var(--text-light);">Loading rating for ${employeeName}...</div>`;
+    ratingGradeEl.textContent = "Loading...";
+    ratingScoreEl.textContent = "Please wait...";
+    
+    // Update employee name display in the card
+    const employeeNameDisplay = document.getElementById('employeeNameDisplay');
+    if (employeeNameDisplay) {
+        employeeNameDisplay.textContent = employeeName;
+    }
+    
+    fetch(`calculate_rating_fixed.php?employee_name=${encodeURIComponent(employeeName)}`)
+        .then(res => {
+            if (!res.ok) {
+                throw new Error(`HTTP error! status: ${res.status}`);
+            }
+            return res.json();
+        })
+        .then(data => {
+            console.log('Performance rating data received:', data);
+            
+            // Get employee name from response if available
+            if (data.success && data.employee_name) {
+                const empName = data.employee_name;
+                console.log(`Performance rating calculated for: ${empName}`);
+            }
+            
+            if (data.success) {
+                // Check if employee has any tasks
+                if (data.total_tasks === 0) {
+                    // No tasks found - show appropriate message with better styling
+                    performanceRatingEl.innerHTML = `
+                        <div style="font-size: 1.5rem; margin-bottom: 8px;">📋</div>
+                        <div style="font-size: 1.2rem; font-weight: bold; color: #6c757d; margin-bottom: 5px;">No Tasks</div>
+                        <div style="font-size: 0.9rem; color: #adb5bd;">Awaiting Assignment</div>
+                    `;
+                    
+                    // Reset progress bar
+                    if (progressBarEl) {
+                        progressBarEl.style.width = "0%";
+                        progressBarEl.style.background = "linear-gradient(90deg, #6c757d, #adb5bd)"; // Gray for no data
+                    }
+                    
+                    // Update progress label
+                    if (progressLabelEl) {
+                        progressLabelEl.textContent = "No performance data available";
+                        progressLabelEl.style.color = "#6c757d";
+                    }
+                    
+                    // Update grade display
+                    ratingGradeEl.textContent = "N/A";
+                    ratingGradeEl.style.color = "#6c757d";
+                    ratingGradeEl.style.fontWeight = "bold";
+                    
+                    // Update rating details with better formatting
+                    ratingScoreEl.innerHTML = `
+                        <div style="margin-bottom: 8px;">
+                            <strong style="color: #6c757d;">Status:</strong>
+                        </div>
+                        <div style="font-size: 0.8rem; line-height: 1.4; color: #6c757d; margin-bottom: 5px;">
+                            📋 No tasks have been assigned yet
+                        </div>
+                        <div style="font-size: 0.75rem; color: #adb5bd; font-style: italic;">
+                            Performance rating will be available once tasks are assigned by HR
+                        </div>
+                    `;
+                    
+                    // Add success animation
+                    performanceRatingEl.style.animation = "fadeIn 0.5s ease-in";
+                } else {
+                    // Employee has tasks - show normal rating
+                    // Update rating display with score out of 100
+                    const score = Math.round(data.score);
+                
+                // Add star rating based on calculated percentage
+                let stars = '';
+                
+                if (score >= 90) {
+                    stars = '⭐⭐⭐⭐⭐'; // 5 stars for 90%+
+                } else if (score >= 70) {
+                    stars = '⭐⭐⭐⭐'; // 4 stars for 70-89%
+                } else if (score >= 50) {
+                    stars = '⭐⭐⭐'; // 3 stars for 50-69%
+                } else {
+                    stars = '⭐⭐'; // 2 stars for <50%
+                }
+                
+                // Add stars to the rating display
+                performanceRatingEl.innerHTML = `
+                    <div style="font-size: 1.2rem; margin-bottom: 5px;">${stars}</div>
+                    <div style="font-size: 1.1rem; font-weight: bold;">${score}/100</div>
+                `;
+                
+                // Update progress bar with animation and detailed styling
+                if (progressBarEl) {
+                    progressBarEl.style.width = "0%";
+                    
+                    // Set progress bar color based on score
+                    if (score >= 90) {
+                        progressBarEl.style.background = "linear-gradient(90deg, #28a745, #20c997)"; // Green for excellent
+                    } else if (score >= 70) {
+                        progressBarEl.style.background = "linear-gradient(90deg, #17a2b8, #6f42c1)"; // Blue for good
+                    } else if (score >= 50) {
+                        progressBarEl.style.background = "linear-gradient(90deg, #ffc107, #fd7e14)"; // Yellow/Orange for average
+                    } else {
+                        progressBarEl.style.background = "linear-gradient(90deg, #dc3545, #e83e8c)"; // Red for poor
+                    }
+                    
+                    setTimeout(() => {
+                        progressBarEl.style.width = `${score}%`;
+                        progressBarEl.style.transition = "width 1s ease-in-out";
+                        
+                        // Update progress label
+                        if (progressLabelEl) {
+                            progressLabelEl.textContent = `${score}% Performance Score`;
+                            progressLabelEl.style.color = "var(--text-color)";
+                        }
+                    }, 100);
+                }
+                
+                // Update grade and score details
+                ratingGradeEl.textContent = data.grade;
+                ratingGradeEl.style.color = getGradeColor(data.grade);
+                ratingGradeEl.style.fontWeight = "bold";
+                
+                const completionRate = Math.round(data.metrics.completion_rate);
+                const onTimeRate = Math.round(data.metrics.on_time_rate);
+                
+                // Update rating details with comprehensive task breakdown
+                ratingScoreEl.innerHTML = `
+                    <div style="margin-bottom: 5px;">
+                        <strong>Task Breakdown:</strong>
+                    </div>
+                    <div style="font-size: 0.75rem; line-height: 1.4;">
+                        📊 Total: <strong>${data.summary.total_tasks}</strong> | 
+                        ✅ Completed: <strong>${data.summary.completed_tasks}</strong> | 
+                        ⏰ On-time: <strong>${data.summary.on_time_tasks}</strong> | 
+                        🕐 Late: <strong>${data.summary.late_tasks}</strong> | 
+                        ❌ Missed: <strong>${data.summary.missed_tasks}</strong>
+                    </div>
+                    <div style="font-size: 0.75rem; margin-top: 3px; color: var(--text-light);">
+                        ${completionRate}% completion • ${onTimeRate}% on-time delivery
+                    </div>
+                `;
+                
+                // Add success animation
+                performanceRatingEl.style.animation = "fadeIn 0.5s ease-in";
+                }
+                
+                        } else {
+            // Invalid rating data received - show error state
+            performanceRatingEl.innerHTML = `<div style="color: var(--danger);">N/A</div><div style="font-size: 0.8rem; color: var(--text-light); margin-top: 5px;">${employeeName}</div>`;
+            ratingGradeEl.textContent = "Error";
+            ratingGradeEl.style.color = "var(--danger)";
+            ratingScoreEl.textContent = "Could not calculate rating";
+        }
+        })
+        .catch(error => {
+            // Error loading performance rating - show error state
+            performanceRatingEl.innerHTML = `<div style="color: var(--danger);">Error</div><div style="font-size: 0.8rem; color: var(--text-light); margin-top: 5px;">${employeeName}</div>`;
+            ratingGradeEl.textContent = "Error";
+            ratingGradeEl.style.color = "var(--danger)";
+            ratingScoreEl.textContent = "Failed to load rating";
+        });
+}
+
+// Call rating function when page loads
+window.addEventListener('load', function() {
+    // First get employee name and then load performance rating
+    getEmployeeName().then(employeeName => {
+        // Update employee name display
+        const employeeNameDisplay = document.getElementById('employeeNameDisplay');
+        if (employeeNameDisplay) {
+            employeeNameDisplay.textContent = employeeName;
+        }
+        
+        // Load performance rating with the fetched name
+        loadPerformanceRatingWithName(employeeName);
+    });
+    
+    // Auto-refresh performance rating every 10 seconds for real-time updates
+    setInterval(loadPerformanceRating, 10000);
+    
+    // Also refresh when user focuses on the tab
+    window.addEventListener('focus', function() {
+        loadPerformanceRating();
+    });
+});
+
+// Add refresh functionality (optional - can be called manually)
+function refreshPerformanceRating() {
+    loadPerformanceRating();
+}
+
+// Listen for task updates and page visibility changes
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+        // Page became visible, refresh performance rating immediately
+        loadPerformanceRating();
+    }
+});
+
+// Additional refresh triggers for better real-time updates
+document.addEventListener('DOMContentLoaded', function() {
+    // Refresh when DOM is ready
+    setTimeout(loadPerformanceRating, 500);
+    
+    // Refresh when user interacts with the page (clicks, scrolls, etc.)
+    document.addEventListener('click', function() {
+        // Debounce the refresh to avoid too many calls
+        clearTimeout(window.performanceRefreshTimeout);
+        window.performanceRefreshTimeout = setTimeout(loadPerformanceRating, 2000);
+    });
+    
+    // Refresh when user scrolls (indicates they're actively using the page)
+    document.addEventListener('scroll', function() {
+        clearTimeout(window.performanceRefreshTimeout);
+        window.performanceRefreshTimeout = setTimeout(loadPerformanceRating, 3000);
+    });
+    
+    // Real-time task monitoring for HR updates
+    startTaskMonitoring();
+});
+
+// Function to monitor for new tasks from HR
+function startTaskMonitoring() {
+    // Check for new tasks every 15 seconds
+    setInterval(checkForNewTasks, 15000);
+    
+    // Also check immediately when page loads
+    setTimeout(checkForNewTasks, 1000);
+}
+
+function checkForNewTasks() {
+    fetch('check_new_tasks.php')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && (data.has_new_tasks || data.has_updates)) {
+                // Show notification to user
+                showTaskUpdateNotification(data);
+                
+                // Immediately refresh performance rating
+                loadPerformanceRating();
+                
+                // Update task counts
+                loadTaskCounts();
+            }
+        })
+        .catch(error => {
+            // Error checking for new tasks - silently handle
+        });
+}
+
+function showTaskUpdateNotification(data) {
+    let message = '';
+    
+    if (data.new_tasks_count > 0) {
+        message += `🎯 ${data.new_tasks_count} new task${data.new_tasks_count > 1 ? 's' : ''} assigned by HR!\n`;
+    }
+    
+    if (data.updated_tasks_count > 0) {
+        message += `📝 ${data.updated_tasks_count} task update${data.updated_tasks_count > 1 ? 's' : ''} detected!\n`;
+    }
+    
+    message += 'Performance rating has been updated!';
+    
+    // Create a simple notification
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        z-index: 10000;
+        font-size: 14px;
+        line-height: 1.4;
+        max-width: 300px;
+        animation: slideInRight 0.5s ease-out;
+    `;
+    
+    notification.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-bell" style="font-size: 16px;"></i>
+            <div>
+                <strong>Task Update!</strong><br>
+                ${message.replace(/\n/g, '<br>')}
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remove notification after 5 seconds
+    setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.5s ease-in';
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 500);
+    }, 5000);
+}
+
+function updateTaskCounts(counts) {
+    // Update task count elements if they exist on the page
+    const totalEl = document.getElementById('totalTasks');
+    const pendingEl = document.getElementById('pendingTasks');
+    const progressEl = document.getElementById('inProgressTasks');
+    const completedEl = document.getElementById('completedTasks');
+    
+    if (totalEl) totalEl.textContent = counts.total;
+    if (pendingEl) pendingEl.textContent = counts.pending;
+    if (progressEl) progressEl.textContent = counts.in_progress;
+    if (completedEl) completedEl.textContent = counts.completed;
+}
+
+// Add CSS animations for notifications
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
+  </script>
+</body>
+</html>

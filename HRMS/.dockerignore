@@ -1,0 +1,13 @@
+.git
+.vscode
+.idea
+node_modules
+vendor
+*.log
+docker-compose.yml
+Dockerfile
+.dockerignore
+README.md
+*.sql
+uploads/
+!hrms.sql

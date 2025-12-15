@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Director Management System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"/>
+  <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <style>
+    :root {
+      --primary-color: #4f46e5;
+      --primary-hover: #4338ca;
+      --secondary-color: #6c757d;
+      --success-color: #28a745;
+      --danger-color: #dc3545;
+      --warning-color: #ffc107;
+      --light-bg: #f8f9fa;
+      --dark-text: #212529;
+      --border-radius: 8px;
+      --box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      --transition: all 0.3s ease;
+    }
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      min-height: 100vh;
+      padding: 2rem;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--dark-text);
+    }
+    .table-container {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      box-shadow: var(--box-shadow);
+      transition: var(--transition);
+    }
+    .table-container:hover {
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .header-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      position: relative;
+      display: inline-block;
+    }
+    .header-title::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 60px;
+      height: 4px;
+      background: var(--primary-color);
+      border-radius: 2px;
+    }
+    /* Back button styles */
+    .btn-back {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #6c757d;
+      border-radius: 0.25rem;
+      background: white;
+      color: #6c757d;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 1rem;
+    }
+    
+    .btn-back:hover {
+      background-color: #4f46e5;
+      border-color: #4f46e5;
+      color: white;
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: var(--primary-color);
+      border: none;
+      padding: 0.5rem 1.25rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: var(--transition);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    .btn-outline-primary {
+      color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+    .btn-outline-primary:hover {
+      background: var(--primary-color);
+      color: #fff;
+    }
+    .modal-header {
+      background-color: var(--primary-color);
+      color: white;
+      border-radius: var(--border-radius) var(--border-radius) 0 0 !important;
+    }
+    .action-btn {
+      margin-right: 0.5rem;
+      transition: var(--transition);
+    }
+    .action-btn:hover {
+      transform: scale(1.05);
+    }
+    .badge {
+      padding: 0.5em 0.75em;
+      font-weight: 500;
+      border-radius: 50px;
+    }
+    
+    /* Screen reader only class for accessibility */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .badge-primary {
+      background-color: rgba(79, 70, 229, 0.1);
+      color: var(--primary-color);
+    }
+    .badge-success {
+      background-color: rgba(40, 167, 69, 0.1);
+      color: var(--success-color);
+    }
+    .badge-warning {
+      background-color: rgba(255, 193, 7, 0.1);
+      color: var(--warning-color);
+    }
+    .badge-danger {
+      background-color: rgba(220, 53, 69, 0.1);
+      color: var(--danger-color);
+    }
+    .form-control, .form-select {
+      border-radius: var(--border-radius);
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #dee2e6;
+      transition: var(--transition);
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.25);
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--primary-color);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .status-active {
+      background-color: var(--success-color);
+    }
+    .status-inactive {
+      background-color: var(--secondary-color);
+    }
+    .search-box {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--secondary-color);
+    }
+    .search-box input {
+      padding-left: 40px;
+      border-radius: 50px !important;
+    }
+    .dataTables_wrapper .dataTables_filter {
+      display: none;
+    }
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1100;
+    }
+    .custom-tooltip {
+      --bs-tooltip-bg: var(--primary-color);
+    }
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem;
+      }
+      .table-container {
+        padding: 1rem;
+      }
+    }
+    /* Make body focusable but hide outline to prevent focus from being trapped in modal */
+    body:focus {
+      outline: none;
+    }
+  </style>
+</head>
+<body tabindex="-1">
+  <div class="container table-container animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+      <div class="d-flex align-items-center">
+        <button class="btn-back" onclick="window.location.href='admin_dashboard.html'" title="Back to Dashboard">
+          <i class="fas fa-arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="header-title">Director Management</h2>
+          <p class="text-muted mb-0">Manage your organization's directors efficiently</p>
+        </div>
+      </div>
+      <button class="btn btn-primary mt-2 mt-md-0" data-bs-toggle="modal" data-bs-target="#directorModal" id="addDirectorBtn">
+        <i class="bi bi-plus-lg me-1"></i> Add Director
+      </button>
+    </div>
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="search" class="form-control" id="searchInput" placeholder="Search directors...">
+    </div>
+    <table id="directorTable" class="display nowrap" style="width:100%">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Name</th>
+          <th>Director ID</th>
+          <th>Role</th>
+          <th>Designation</th>
+          <th>Status</th>
+          <th>Contact</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="directorData">
+        <!-- Dynamic -->
+      </tbody>
+    </table>
+  </div>
+  <!-- Director Modal -->
+  <div class="modal fade" id="directorModal" tabindex="-1" aria-labelledby="formTitle" aria-describedby="modalDescription">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form id="directorForm" class="needs-validation" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title" id="formTitle"><i class="bi bi-person-plus me-2"></i>Add New Director</h5>
+            <div id="modalDescription" class="sr-only">Director management form for adding or editing director details</div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body row g-3 p-4">
+            <input type="hidden" name="id" id="dir_id">
+            <div class="col-md-6">
+              <label class="form-label">First Name</label>
+              <input type="text" name="first_name" class="form-control" required>
+              <div class="invalid-feedback">Please provide a first name.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name</label>
+              <input type="text" name="last_name" class="form-control" required>
+              <div class="invalid-feedback">Please provide a last name.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Director ID</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                <input type="text" name="director_id" class="form-control" required>
+              </div>
+              <div class="invalid-feedback">Please provide a director ID.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Role</label>
+              <select name="role" class="form-select" required id="roleSelect">
+                <option value="">Select Role</option>
+                <option value="Director">Director</option>
+                <!-- <option value="Managing Director">Managing Director</option>
+                <option value="Executive Director">Executive Director</option>
+                <option value="Independent Director">Independent Director</option> -->
+              </select>
+              <div class="invalid-feedback">Please select a role.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Contact Number</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                <input type="tel" name="contact_number" class="form-control" required>
+              </div>
+              <div class="invalid-feedback">Please provide a valid contact number.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Username</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                <input type="text" name="username" class="form-control" required>
+              </div>
+              <div class="invalid-feedback">Please provide a username.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" name="email" class="form-control" required>
+              </div>
+              <div class="invalid-feedback">Please provide a valid email.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input type="password" name="password" id="password" class="form-control" required minlength="6">
+                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback">Please provide a password (minimum 6 characters).</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confirm Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                <input type="password" name="confirm_password" id="confirmPassword" class="form-control" required>
+                <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback">Please confirm your password.</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">
+              <span id="submitBtnText">Save</span>
+              <span class="spinner-border spinner-border-sm d-none" id="submitSpinner" role="status"></span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- Toast Notification -->
+  <div class="toast-container">
+    <div class="toast align-items-center text-white bg-success" id="successToast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">
+          <i class="bi bi-check-circle-fill me-2"></i>
+          <span id="toastMessage">Operation completed successfully!</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+  <!-- JS -->
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+   <script>
+     $(document).ready(function () {
+       // TEMPORARILY DISABLE SESSION CHECK FOR TESTING
+       console.log('Session check temporarily disabled for testing');
+       
+       // Initialize everything directly
+       initializeDirectorsPage();
+       
+       // TODO: Re-enable session check after fixing session issues
+       /*
+       // Check session first with detailed debugging
+       $.get('get_logged_in_employee.php', function(response) {
+         console.log('=== SESSION CHECK DEBUG ===');
+         console.log('Raw response:', response);
+         console.log('Response type:', typeof response);
+         console.log('Response success:', response?.success);
+         console.log('Response employee_id:', response?.employee_id);
+         console.log('Response role:', response?.role);
+         console.log('========================');
+         
+         // Check if response has success property
+         if (!response || !response.success) {
+           console.log('Session check failed - no success property');
+           console.log('Redirecting to login...');
+           window.location.href = 'login.html';
+           return;
+         }
+         
+         // Check if user has employee_id (try multiple possible fields)
+         const employeeId = response.employee_id || response.id || response.employee?.id;
+         if (!employeeId) {
+           console.log('Session check failed - no employee_id found');
+           console.log('Available fields:', Object.keys(response));
+           window.location.href = 'login.html';
+           return;
+         }
+         
+         // Check if user has proper role (try multiple possible fields)
+         const userRole = response.role || response.designation || response.employee?.role;
+         const allowedRoles = ['Admin', 'HR', 'Director'];
+         if (!allowedRoles.includes(userRole)) {
+           console.log('Session check failed - invalid role:', userRole);
+           console.log('Allowed roles:', allowedRoles);
+           Swal.fire({
+             icon: 'error',
+             title: 'Access Denied',
+             text: `You do not have permission to access this page. Your role: ${userRole}`,
+             confirmButtonColor: '#4f46e5'
+           }).then(() => {
+             window.location.href = 'login.html';
+           });
+           return;
+         }
+         
+         console.log('Session verified successfully:', response);
+         
+         // Initialize everything after session check
+         initializeDirectorsPage();
+       }).fail(function(jqXHR, textStatus, errorThrown) {
+         console.log('=== SESSION CHECK AJAX FAILED ===');
+         console.log('Status:', textStatus);
+         console.log('Error:', errorThrown);
+         console.log('Response:', jqXHR.responseText);
+         console.log('===============================');
+         // Session check failed, redirect to login
+         window.location.href = 'login.html';
+       });
+       */
+       
+       function initializeDirectorsPage() {
+         // Toast initialization
+         const toast = new bootstrap.Toast(document.getElementById('successToast'));
+      // DataTable initialization
+      const table = $('#directorTable').DataTable({
+        dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
+             "<'row'<'col-sm-12'tr>>" +
+             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+        buttons: [
+          {
+            extend: 'copy',
+            text: '<i class="bi bi-files"></i> Copy',
+            className: 'btn btn-outline-secondary'
+          },
+          {
+            extend: 'csv',
+            text: '<i class="bi bi-filetype-csv"></i> CSV',
+            className: 'btn btn-outline-primary'
+          },
+          {
+            extend: 'excel',
+            text: '<i class="bi bi-filetype-xlsx"></i> Excel',
+            className: 'btn btn-outline-success'
+          },
+          {
+            extend: 'pdf',
+            text: '<i class="bi bi-filetype-pdf"></i> PDF',
+            className: 'btn btn-outline-danger'
+          },
+          {
+            extend: 'print',
+            text: '<i class="bi bi-printer"></i> Print',
+            className: 'btn btn-outline-info'
+          }
+        ],
+        responsive: true,
+        columnDefs: [
+          {
+            targets: 0,
+            visible: false,
+            searchable: false
+          },
+          {
+            targets: -1,
+            orderable: false,
+            searchable: false
+          }
+        ],
+        language: {
+          search: "_INPUT_",
+          searchPlaceholder: "Search...",
+          lengthMenu: "Show _MENU_ entries",
+          info: "Showing _START_ to _END_ of _TOTAL_ entries",
+          infoEmpty: "Showing 0 to 0 of 0 entries",
+          infoFiltered: "(filtered from _MAX_ total entries)",
+          paginate: {
+            first: '<i class="bi bi-chevron-double-left"></i>',
+            last: '<i class="bi bi-chevron-double-right"></i>',
+            next: '<i class="bi bi-chevron-right"></i>',
+            previous: '<i class="bi bi-chevron-left"></i>'
+          }
+        }
+      });
+      // Custom search input
+      $('#searchInput').on('keyup', function(){
+        table.search($(this).val()).draw();
+      });
+      // Form validation
+      (function () {
+        'use strict'
+        const forms = document.querySelectorAll('.needs-validation')
+        Array.from(forms).forEach(function (form) {
+          form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+              event.preventDefault()
+              event.stopPropagation()
+            } else {
+              event.preventDefault();
+              submitDirectorForm();
+            }
+            form.classList.add('was-validated')
+          }, false)
+        })
+      })();
+
+
+      // Custom validation for Contact Number (10 digits)
+      $('[name="contact_number"]').on('input', function() {
+        const value = $(this).val().replace(/\D/g, '');
+        if (value.length > 10) {
+          $(this).val(value.substring(0, 10));
+        }
+      });
+
+      // Password toggle functionality
+      $('#togglePassword').click(function() {
+        const passwordField = $('#password');
+        const icon = $(this).find('i');
+        
+        if (passwordField.attr('type') === 'password') {
+          passwordField.attr('type', 'text');
+          icon.removeClass('bi-eye').addClass('bi-eye-slash');
+        } else {
+          passwordField.attr('type', 'password');
+          icon.removeClass('bi-eye-slash').addClass('bi-eye');
+        }
+      });
+
+      $('#toggleConfirmPassword').click(function() {
+        const confirmPasswordField = $('#confirmPassword');
+        const icon = $(this).find('i');
+        
+        if (confirmPasswordField.attr('type') === 'password') {
+          confirmPasswordField.attr('type', 'text');
+          icon.removeClass('bi-eye').addClass('bi-eye-slash');
+        } else {
+          confirmPasswordField.attr('type', 'password');
+          icon.removeClass('bi-eye-slash').addClass('bi-eye');
+        }
+      });
+
+      // Password confirmation validation
+      $('#confirmPassword').on('input', function() {
+        const password = $('#password').val();
+        const confirmPassword = $(this).val();
+        
+        if (password !== confirmPassword) {
+          $(this)[0].setCustomValidity('Passwords do not match');
+        } else {
+          $(this)[0].setCustomValidity('');
+        }
+      });
+
+      $('#password').on('input', function() {
+        const password = $(this).val();
+        const confirmPassword = $('#confirmPassword').val();
+        
+        if (confirmPassword && password !== confirmPassword) {
+          $('#confirmPassword')[0].setCustomValidity('Passwords do not match');
+        } else {
+          $('#confirmPassword')[0].setCustomValidity('');
+        }
+      });
+      function showToast(message) {
+        $('#toastMessage').text(message);
+        toast.show();
+      }
+      function formatDate(dateString) {
+        if (!dateString || dateString === 'null' || dateString === 'undefined') return 'N/A';
+        try {
+          const date = new Date(dateString);
+          if (isNaN(date.getTime())) return 'N/A';
+          const options = { year: 'numeric', month: 'short', day: 'numeric' };
+          return date.toLocaleDateString(undefined, options);
+        } catch (error) {
+          console.warn('Error formatting date:', dateString, error);
+          return 'N/A';
+        }
+      }
+      function getStatus(dol) {
+        return dol ? 'Inactive' : 'Active';
+      }
+      function getStatusBadge(dol) {
+        return dol ? 
+          '<span class="badge badge-danger"><span class="status-indicator status-inactive"></span>Inactive</span>' : 
+          '<span class="badge badge-success"><span class="status-indicator status-active"></span>Active</span>';
+      }
+      function getRoleBadge(role) {
+        const colors = {
+          'Director': 'primary',
+          'Managing Director': 'success',
+          'Executive Director': 'warning',
+          'Independent Director': 'secondary'
+        };
+        
+        const color = colors[role] || 'secondary';
+        return `<span class="badge badge-${color}">${role}</span>`;
+      }
+      function getInitials(firstName, lastName) {
+        // Check if firstName and lastName are defined and not null
+        const first = firstName && firstName.trim() ? firstName.trim() : '';
+        const last = lastName && lastName.trim() ? lastName.trim() : '';
+        
+        // Get first character of each name, or empty string if name is empty
+        const firstInitial = first.length > 0 ? first.charAt(0) : '';
+        const lastInitial = last.length > 0 ? last.charAt(0) : '';
+        
+        return (firstInitial + lastInitial).toUpperCase();
+      }
+      function loadDirectors() {
+        console.log('loadDirectors called - fetching fresh director data...');
+        $('#directorTable').addClass('animate__animated animate__fadeIn');
+        setTimeout(() => {
+          $('#directorTable').removeClass('animate__animated animate__fadeIn');
+        }, 1000);
+         $.get("get_directors.php", function(data) {
+           console.log('Directors API response:', data);
+           
+           // Check if response has error
+           if (data && data.error) {
+             console.error('API Error:', data.error);
+             
+             // Check if it's authentication error
+             if (data.error.includes('Access denied') || data.error.includes('not logged in')) {
+               Swal.fire({
+                 icon: 'warning',
+                 title: 'Session Expired',
+                 text: 'Please login again to continue.',
+                 confirmButtonText: 'Go to Login',
+                 confirmButtonColor: '#4f46e5',
+                 allowOutsideClick: false
+               }).then((result) => {
+                 window.location.href = 'login.html';
+               });
+               return;
+             }
+             
+             showToast('Error: ' + data.error);
+             return;
+           }
+           
+           table.clear();
+           if (Array.isArray(data) && data.length > 0) {
+             data.forEach(dir => {
+               // Validate director data before processing
+               if (!dir || typeof dir !== 'object') {
+                 console.warn('Invalid director data:', dir);
+                 return; // Skip this director
+               }
+               
+               // Ensure all required fields exist
+               const firstName = dir.first_name || '';
+               const lastName = dir.last_name || '';
+               const email = dir.email || '';
+               const directorId = dir.director_id || '';
+               const role = dir.role || '';
+               const designation = dir.designation || '';
+               const contactNumber = dir.contact_number || '';
+               const doj = dir.doj || '';
+               const dol = dir.dol || '';
+               const id = dir.id || '';
+               
+               table.row.add([
+                 id,
+                 `<div class="d-flex align-items-center">
+                   <div class="avatar me-3">${getInitials(firstName, lastName)}</div>
+                   <div>
+                     <div class="fw-semibold">${firstName} ${lastName}</div>
+                     <div class="text-muted small">${email}</div>
+                   </div>
+                 </div>`,
+                 `<div class="text-nowrap"><i class="bi bi-person-badge me-1"></i>${directorId || 'N/A'}</div>`,
+                 getRoleBadge(role),
+                 `<div class="text-nowrap"><i class="bi bi-award me-1"></i>${designation || 'N/A'}</div>`,
+                 getStatusBadge(dol),
+                 `<div class="text-nowrap"><i class="bi bi-telephone me-1"></i>${contactNumber || 'N/A'}</div>`,
+                 `<div class="text-nowrap"><i class="bi bi-calendar me-1"></i>${formatDate(doj)}</div>`,
+                 `<div class="d-flex">
+                   <button class="btn btn-sm btn-outline-primary action-btn editBtn" data-id="${id}" data-bs-toggle="tooltip" data-bs-title="Edit">
+                     <i class="bi bi-pencil"></i>
+                   </button>
+                   <button class="btn btn-sm btn-outline-danger action-btn deleteBtn" data-id="${id}" data-bs-toggle="tooltip" data-bs-title="Delete">
+                     <i class="bi bi-trash"></i>
+                   </button>
+                   <button class="btn btn-sm btn-outline-secondary action-btn viewBtn" data-id="${id}" data-bs-toggle="tooltip" data-bs-title="View">
+                     <i class="bi bi-eye"></i>
+                   </button>
+                 </div>`
+               ]);
+             });
+             table.draw(false);
+           } else {
+             // No directors found
+             console.log('No directors found in response');
+             table.draw(false);
+           }
+           
+           // Initialize tooltips
+           const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+           tooltipTriggerList.map(function (tooltipTriggerEl) {
+             return new bootstrap.Tooltip(tooltipTriggerEl, {
+               trigger: 'hover'
+             });
+           });
+         }).fail(function(jqXHR, textStatus, errorThrown) {
+           console.error('AJAX Error:', textStatus, errorThrown);
+           console.error('Response:', jqXHR.responseText);
+           
+           Swal.fire({
+             icon: 'error',
+             title: 'Failed to Load Data',
+             text: 'Unable to fetch director data. Please check your connection and try again.',
+             confirmButtonColor: '#4f46e5'
+           });
+         });
+      }
+      function submitDirectorForm() {
+        const isEdit = $("#dir_id").val().trim() !== "";
+        const url = isEdit ? "edit_director.php" : "save_director.php";
+        const formData = $("#directorForm").serialize();
+        $('#submitBtnText').text(isEdit ? 'Updating...' : 'Saving...');
+        $('#submitSpinner').removeClass('d-none');
+        $.post(url, formData, function(response) {
+          if (response.trim() === "success") {
+            // CRITICAL: Remove focus using native DOM before Bootstrap processes it
+            const activeElement = document.activeElement;
+            if (activeElement && $('#directorModal').find(activeElement).length > 0) {
+              activeElement.blur();
+            }
+            
+            // Also blur using jQuery as backup
+            $('#directorModal').find(':focus').blur();
+            $('#directorModal .btn-close').blur();
+            
+            // Force focus to body to ensure nothing in modal has focus
+            document.body.focus();
+            
+            // Close modal after ensuring focus is removed
+            setTimeout(function() {
+              $('#directorModal').modal('hide');
+              $("#directorForm")[0].reset();
+              $("#directorForm").removeClass('was-validated');
+              showToast(isEdit ? 'Director updated successfully!' : 'Director added successfully!');
+              loadDirectors();
+            }, 100);
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: response
+            });
+          }
+        }).always(function() {
+          $('#submitBtnText').text(isEdit ? 'Update' : 'Save');
+          $('#submitSpinner').addClass('d-none');
+        });
+      }
+
+      // Fix modal accessibility issue - remove aria-hidden when shown
+      $('#directorModal').on('shown.bs.modal', function () {
+        $(this).removeAttr('aria-hidden');
+      });
+      
+      // Initial load
+      loadDirectors();
+      
+      // Add Director button click
+      $("#addDirectorBtn").click(() => {
+        $("#directorForm")[0].reset();
+        $("#dir_id").val('');
+        $("#formTitle").html('<i class="bi bi-person-plus me-2"></i>Add New Director');
+        $("#directorForm").removeClass('was-validated');
+        
+        // Make password fields required for new director
+        $('[name="password"]').prop('required', true);
+        $('[name="confirm_password"]').prop('required', true);
+        $('[name="password"]').attr('placeholder', 'Enter password (min 6 characters)');
+        $('[name="confirm_password"]').attr('placeholder', 'Confirm password');
+      });
+      
+      // Edit button click
+      $(document).on("click", ".editBtn", function() {
+        const id = $(this).data("id");
+        $.get("get_directors.php?id=" + id, function(dir) {
+          if (dir && typeof dir === "object") {
+            for (let key in dir) {
+              if (key !== 'password') { // Don't populate password field
+                $(`[name="${key}"]`).val(dir[key]);
+              }
+            }
+            
+            // Clear password fields for edit
+            $('[name="password"]').val('');
+            $('[name="confirm_password"]').val('');
+            
+            // Make password fields optional for edit
+            $('[name="password"]').prop('required', false);
+            $('[name="confirm_password"]').prop('required', false);
+            $('[name="password"]').attr('placeholder', 'Leave blank to keep current password');
+            $('[name="confirm_password"]').attr('placeholder', 'Leave blank to keep current password');
+            
+            $("#formTitle").html('<i class="bi bi-person-check me-2"></i>Edit Director');
+            $("#directorModal").modal("show");
+          } else {
+            showToast('Invalid director data received.');
+          }
+         }).fail(function() {
+           Swal.fire({
+             icon: 'error',
+             title: 'Failed to Load Details',
+             text: 'Unable to fetch director details. Please try again.',
+             confirmButtonColor: '#4f46e5'
+           });
+         });
+       });
+       
+       // Delete button click
+       $(document).on("click", ".deleteBtn", function() {
+         const id = $(this).data("id");
+         Swal.fire({
+           title: 'Are you sure?',
+           text: "You won't be able to revert this!",
+           icon: 'warning',
+           showCancelButton: true,
+           confirmButtonColor: '#d33',
+           cancelButtonColor: '#6c757d',
+           confirmButtonText: 'Yes, delete it!'
+         }).then((result) => {
+           if (result.isConfirmed) {
+             $.post("delete_director.php", { id }, function(response) {
+               if (response.trim() === "success") {
+                 showToast('Director deleted successfully!');
+                 loadDirectors();
+               } else {
+                 Swal.fire({
+                   icon: 'error',
+                   title: 'Error',
+                   text: 'Delete failed: ' + response
+                 });
+               }
+             });
+           }
+         });
+       });
+       
+       // View button click
+       $(document).on("click", ".viewBtn", function() {
+         const id = $(this).data("id");
+         $.get("get_directors.php?id=" + id, function(dir) {
+           if (dir && typeof dir === "object") {
+             Swal.fire({
+               title: `${dir.first_name} ${dir.last_name}`,
+               html: `
+                 <div class="text-start">
+                   <div class="mb-3">
+                     <h6 class="fw-bold">Director Details</h6>
+                     <hr class="my-2">
+                     <p><i class="bi bi-person-badge me-2"></i><span class="fw-semibold">Director ID:</span> ${dir.director_id || 'N/A'}</p>
+                     <p><i class="bi bi-briefcase me-2"></i><span class="fw-semibold">Role:</span> ${dir.role}</p>
+                     <p><i class="bi bi-telephone me-2"></i><span class="fw-semibold">Phone:</span> ${dir.contact_number}</p>
+                     <p><i class="bi bi-envelope me-2"></i><span class="fw-semibold">Email:</span> ${dir.email}</p>
+                     <p><i class="bi bi-person-check me-2"></i><span class="fw-semibold">Status:</span> ${getStatus(dir.dol)}</p>
+                   </div>
+                 </div>
+               `,
+               confirmButtonText: 'Close',
+               confirmButtonColor: '#4f46e5',
+               width: '700px'
+             });
+           } else {
+             Swal.fire({
+               icon: 'error',
+               title: 'Invalid Data',
+               text: 'Invalid director data received. Please try again.',
+               confirmButtonColor: '#4f46e5'
+             });
+           }
+         }).fail(function() {
+           Swal.fire({
+             icon: 'error',
+             title: 'Failed to Load Details',
+             text: 'Unable to fetch director details. Please try again.',
+             confirmButtonColor: '#4f46e5'
+           });
+         });
+       });
+      
+      // Modal shown event
+      $('#directorModal').on('shown.bs.modal', function () {
+        $('[name="first_name"]').focus();
+      });
+      
+       // Close button and Cancel button direct handler - NUCLEAR OPTION
+       $(document).on('click', '#directorModal .btn-close, #directorModal [data-bs-dismiss="modal"]', function(e) {
+         // Prevent all default behavior
+         e.preventDefault();
+         e.stopPropagation();
+         e.stopImmediatePropagation();
+         
+         // NUCLEAR: Remove focus from EVERYTHING
+         if (document.activeElement) {
+           document.activeElement.blur();
+         }
+         
+         // Blur this specific button multiple times
+         this.blur();
+         $(this).blur();
+         
+         // Blur ALL elements in modal using native DOM
+         const modal = document.getElementById('directorModal');
+         const focusableElements = modal.querySelectorAll('button, input, select, textarea, a, [tabindex]');
+         focusableElements.forEach(el => {
+           el.blur();
+           el.removeAttribute('tabindex');
+         });
+         
+         // Remove focus from body too
+         document.body.blur();
+         
+         // Hide modal immediately without Bootstrap animation
+         $('#directorModal').modal('hide');
+       });
+      
+      // Modal hiding event - NUCLEAR FIX for aria-hidden
+      $('#directorModal').on('hide.bs.modal', function (e) {
+        // NUCLEAR: Remove focus from EVERYTHING
+        if (document.activeElement) {
+          document.activeElement.blur();
+        }
+        
+        // Blur ALL elements using native DOM
+        const modal = this;
+        const focusableElements = modal.querySelectorAll('*');
+        focusableElements.forEach(el => {
+          if (el.blur) el.blur();
+          el.removeAttribute('tabindex');
+        });
+        
+        // Remove focus from body
+        document.body.blur();
+        
+        // Force remove aria-hidden
+        $(this).removeAttr('aria-hidden');
+      });
+      
+      // Modal hidden event for accessibility
+      $('#directorModal').on('hidden.bs.modal', function () {
+        // Remove aria-hidden attribute to fix accessibility warning
+        $(this).removeAttr('aria-hidden');
+        // Return focus to the button that opened the modal
+        setTimeout(() => {
+          $('#addDirectorBtn').focus();
+        }, 100);
+      });
+      
+      // Modal show event for accessibility
+      $('#directorModal').on('show.bs.modal', function () {
+        // Ensure aria-hidden is removed when modal shows
+        $(this).removeAttr('aria-hidden');
+        // Set aria-modal to true for better accessibility
+        $(this).attr('aria-modal', 'true');
+      });
+      
+      // Prevent focus trap issues - ESC key handler
+      $('#directorModal').on('keydown', function(e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          // IMMEDIATE focus removal
+          const activeElement = document.activeElement;
+          if (activeElement) {
+            activeElement.blur();
+          }
+          
+          // Blur ALL focusable elements
+          $(this).find('button, input, select, textarea, a').each(function() {
+            this.blur();
+          });
+          
+          // Remove body focus
+          document.body.blur();
+          
+          // Close modal
+          setTimeout(() => {
+            $('#directorModal').modal('hide');
+          }, 50);
+        }
+      });
+      
+      // Handle backdrop click
+      $('#directorModal').on('click', function(e) {
+        if ($(e.target).hasClass('modal')) {
+          // IMMEDIATE focus removal
+          const activeElement = document.activeElement;
+          if (activeElement) {
+            activeElement.blur();
+          }
+          
+          // Blur ALL focusable elements
+          $(this).find('button, input, select, textarea, a').each(function() {
+            this.blur();
+          });
+          
+          // Remove body focus
+          document.body.blur();
+        }
+       });
+       
+       } // End of initializeDirectorsPage function
+     });
+  </script>
+</body>
+</html>

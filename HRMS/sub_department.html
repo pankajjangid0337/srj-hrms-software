@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRMS Portal - Sub-Department Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="responsive.css">
+  <style>
+    :root {
+      --primary: #3498db;
+      --secondary: #2c3e50;
+      --light: #f8f9fa;
+      --dark: #343a40;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --sidebar-width: 250px;
+      --sidebar-bg: linear-gradient(135deg, var(--secondary), var(--primary));
+      --card-bg: #ffffff;
+      --text-color: #333333;
+      --text-light: #7f8c8d;
+      --border-color: #ecf0f1;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Star rating styles */
+    .star-rating {
+        color: gold;
+        font-size: 1.5rem;
+        margin-bottom: 5px;
+    }
+
+    /* Fade in animation for performance rating */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: #f5f7fa;
+      color: var(--text-color);
+    }
+    
+    /* Sidebar Styles */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: white;
+      padding: 20px 0;
+      height: 100vh;
+      position: fixed;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .logo {
+      text-align: center;
+      padding: 20px 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .logo img {
+      max-width: 100%;
+      height: auto;
+      max-height: 80px;
+      object-fit: contain;
+    }
+    
+    .nav-menu {
+      margin-top: 30px;
+    }
+    
+    .nav-item {
+      padding: 12px 20px;
+      margin: 5px 0;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      border-radius: 4px;
+    }
+    
+    .nav-item:hover, .nav-item.active {
+      background-color: rgba(255,255,255,0.1);
+      border-left: 4px solid white;
+    }
+    
+    .nav-item i {
+      margin-right: 10px;
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .user-profile {
+      position: absolute;
+      bottom: 20px;
+      width: calc(100% - 40px);
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin: 0 20px;
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+    }
+    
+    .user-info h4 {
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+      font-weight: 500;
+    }
+    
+    .user-info p {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    
+    .sign-out {
+      margin-left: auto;
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.3s;
+    }
+    
+    .sign-out:hover {
+      opacity: 1;
+    }
+    
+    /* Main Content Styles */
+    .main-content {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      padding: 25px;
+      background-color: #f5f7fa;
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+    
+    .greeting h1 {
+      font-size: 1.8rem;
+      color: var(--dark);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    
+    .greeting p {
+      color: var(--text-light);
+      font-size: 0.95rem;
+    }
+    
+    .date-card {
+      background: var(--card-bg);
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      text-align: center;
+      min-width: 120px;
+    }
+    
+    .date-card .day {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+    
+    .date-card .date {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    /* Dashboard Cards */
+    .dashboard-cards {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 30px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+    
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      min-width: 250px;
+      flex: 1;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .card-header h3 {
+      font-size: 1.1rem;
+      color: var(--dark);
+      font-weight: 600;
+    }
+    
+    .card-header i {
+      font-size: 1.3rem;
+    }
+    
+    .card-body {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .stat {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: var(--dark);
+    }
+    
+    .stat-description {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    .progress-container {
+      margin-top: 15px;
+    }
+    
+    .progress-bar {
+      height: 6px;
+      background-color: #e9ecef;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 5px;
+    }
+    
+    /* Performance Chart Styles */
+    .performance-chart-section {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 15px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+    
+    .performance-chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .performance-chart-header h3 {
+      font-size: 1.15rem;
+      color: #333;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+    
+    .performance-chart-header h3 i {
+      color: var(--primary);
+      font-size: 1rem;
+    }
+    
+    .chart-container {
+      width: 100%;
+    }
+    
+    .chart-item {
+      margin-bottom: 10px;
+      animation: fadeIn 0.5s ease-in;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    
+    .chart-item-name {
+      font-weight: 500;
+      color: #333;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    
+    .chart-item-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    
+    .chart-bar-container {
+      position: relative;
+      height: 10px;
+      background-color: #f5f5f5;
+      border-radius: 4px;
+      overflow: hidden;
+      flex: 1;
+    }
+    
+    .chart-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s ease-in-out;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+      color: white;
+      font-weight: 600;
+      font-size: 0.75rem;
+      min-width: 45px;
+    }
+    
+    .chart-bar-percentage {
+      color: white;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    
+    .chart-item-value {
+      font-weight: 500;
+      color: #333;
+      font-size: 0.9rem;
+      min-width: 70px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    
+    .chart-colors {
+      background: linear-gradient(90deg, #3498db, #2ecc71, #f39c12, #e74c3c, #9b59b6, #1abc9c);
+    }
+    
+    .chart-no-data {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+      font-style: italic;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    
+    .action-btn {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 1px solid var(--border-color);
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border-color: var(--primary);
+    }
+    
+    .action-btn i {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(to right, var(--secondary), var(--primary));
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      font-size: 1.2rem;
+    }
+    
+    .action-btn span {
+      font-weight: 500;
+    }
+    
+    /* Section Cards */
+    .additional-sections {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .section-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid var(--border-color);
+    }
+
+    .section-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .section-card h3 {
+      font-size: 1.1rem;
+      color: var(--dark);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .section-card h3 i {
+      margin-right: 10px;
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+
+    .item-container {
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .item-container::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .item-container::-webkit-scrollbar-thumb {
+      background-color: var(--primary);
+      border-radius: 10px;
+    }
+
+    .project-item, .todo-item, .notice-item, .holiday-item, .activity-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .project-item:last-child, .todo-item:last-child, 
+    .notice-item:last-child, .holiday-item:last-child,
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-content {
+      flex: 1;
+    }
+
+    .item-title {
+      font-weight: 500;
+      margin-bottom: 3px;
+      color: var(--dark);
+    }
+
+    .item-date {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .delete-btn {
+      color: var(--danger);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      opacity: 0.7;
+      transition: opacity 0.3s;
+      padding: 5px;
+    }
+
+    .delete-btn:hover {
+      opacity: 1;
+    }
+
+    .project-progress {
+      width: 80px;
+      height: 5px;
+      background-color: #e9ecef;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-left: 15px;
+    }
+
+    .project-progress-bar {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 5px;
+    }
+
+    .todo-checkbox {
+      margin-right: 10px;
+      cursor: pointer;
+    }
+
+    .add-item-form {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+    }
+    
+    .add-item-form input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      font-size: 0.9rem;
+      transition: border-color 0.3s;
+    }
+    
+    .add-item-form input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    
+    .add-item-form button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.3s;
+    }
+    
+    .add-item-form button:hover {
+      background: var(--secondary);
+    }
+    
+    .loading-notices, .no-notices {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-light);
+      font-style: italic;
+    }
+    
+    .loading-notices {
+      color: var(--primary);
+    }
+
+    .view-all {
+      text-align: right;
+      margin-top: 15px;
+      color: var(--primary);
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-block;
+      float: right;
+    }
+
+    .view-all:hover {
+      text-decoration: underline;
+    }
+
+    /* Notifications Card */
+    .notifications-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .notifications-card .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .notifications-card .card-header h3 {
+      font-size: 1.1rem;
+      color: var(--dark);
+      font-weight: 600;
+    }
+
+    .notifications-card .card-header i {
+      color: var(--primary);
+      font-size: 1.3rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      color: var(--text-light);
+      padding: 30px 0;
+      font-size: 0.9rem;
+    }
+
+    /* Notice Board Styles */
+    .notice-board-section {
+      margin-top: 30px;
+    }
+    
+    .notice-board-card {
+      background: var(--card-bg);
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid var(--border-color);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .notice-board-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+    
+    .notice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f8f9fa;
+    }
+    
+    .notice-header h3 {
+      font-size: 1.3rem;
+      color: var(--dark);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+    
+    .notice-header h3 i {
+      margin-right: 10px;
+      color: var(--primary);
+      font-size: 1.4rem;
+    }
+    
+    .notice-stats {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      padding: 8px 15px;
+      background: #f8f9fa;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--text-color);
+      font-weight: 500;
+    }
+    
+    .stat-badge i {
+      margin-right: 5px;
+      color: var(--primary);
+    }
+    
+    .stat-badge.urgent {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .stat-badge.urgent i {
+      color: #ffc107;
+    }
+    
+    .notice-container {
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+    
+    .notice-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .notice-container::-webkit-scrollbar-thumb {
+      background-color: var(--primary);
+      border-radius: 10px;
+    }
+    
+    .notice-item {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--primary);
+      transition: all 0.3s ease;
+    }
+    
+    .notice-item:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+    }
+    
+    .notice-item.urgent {
+      border-left-color: #ffc107;
+      background: #fff3cd;
+    }
+    
+    .notice-item.urgent:hover {
+      background: #ffeaa7;
+    }
+    
+    .notice-item .item-title {
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 5px;
+      font-size: 0.95rem;
+    }
+    
+    .notice-item .item-date {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+    
+    .loading-notices {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+    
+    .loading-notices i {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    
+    .loading-notices p {
+      margin: 0;
+      font-style: italic;
+    }
+    
+    .no-notices {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+      font-style: italic;
+    }
+    
+    .no-notices::before {
+      content: "📢";
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+    
+    .notice-footer {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+    }
+    
+    .view-all-notices {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 20px;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 25px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .view-all-notices:hover {
+      background: var(--secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .view-all-notices i {
+      margin-left: 8px;
+      transition: transform 0.3s ease;
+    }
+    
+    .view-all-notices:hover i {
+      transform: translateX(3px);
+    }
+    
+    /* Team Section Styles */
+    .team-section {
+      margin-top: 30px;
+    }
+    
+    .team-card {
+      background: var(--card-bg);
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid var(--border-color);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .team-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+    
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f8f9fa;
+    }
+    
+    .team-header h3 {
+      font-size: 1.3rem;
+      color: var(--dark);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+    
+    .team-header h3 i {
+      margin-right: 10px;
+      color: var(--primary);
+      font-size: 1.4rem;
+    }
+    
+    .team-members {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    
+    .team-member {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+    
+    .team-member:hover {
+      background: #e9ecef;
+      transform: translateY(-2px);
+    }
+    
+    .member-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    
+    .member-info h4 {
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+      font-weight: 500;
+    }
+    
+    .member-info p {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 1200px) {
+      .notice-header, .team-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+      
+      .notice-stats {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 70px;
+        overflow: hidden;
+      }
+      
+      .sidebar .logo h2, 
+      .sidebar .logo p,
+      .sidebar .nav-item span,
+      .sidebar .user-info {
+        display: none;
+      }
+      
+      .sidebar .logo {
+        padding: 15px 0;
+      }
+      
+      .sidebar .nav-item {
+        justify-content: center;
+        padding: 15px 0;
+      }
+      
+      .sidebar .nav-item i {
+        margin-right: 0;
+      }
+      
+      .main-content {
+        margin-left: 70px;
+      }
+      
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+      
+      .date-card {
+        align-self: flex-end;
+      }
+      
+      .additional-sections {
+        grid-template-columns: 1fr;
+      }
+      
+      .team-members {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .dashboard-cards {
+        flex-direction: column;
+      }
+      
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="./srj-logo.png" alt="SRJ World of Steel" style="max-width: 100%; height: auto; display: block;">
+    </div>
+    
+    <div class="nav-menu">
+      <div class="nav-item active">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="window.location.href='sub_department_tasks.html'">
+        <i class="fas fa-tasks"></i>
+        <span>Tasks</span>
+      </div>
+      <!-- <div class="nav-item" onclick="window.location.href='team_kra.html'">
+        <i class="fas fa-chart-line"></i>
+        <span>Team KRA</span>
+      </div> -->
+      <div class="nav-item" onclick="window.location.href='head_kra.html'">
+        <i class="fas fa-chart-line"></i>
+        <span>My KRA</span>
+      </div>
+      <!-- <div class="nav-item" onclick="window.location.href='employee_performance.html'">
+        <i class="fas fa-chart-line"></i>
+        <span>My Performance</span>
+      </div> -->
+      <div class="nav-item" onclick="window.location.href='team_complaint.html'">
+        <i class="fas fa-bullhorn"></i>
+        <span>Complaint</span>
+      </div>
+      <div class="nav-item" onclick="window.location.href='team_notice_board.html'">
+        <i class="fas fa-bell"></i>
+        <span>Notice Board</span>
+      </div>
+      <!-- <div class="nav-item" onclick="window.location.href='team_collaboration.html'">
+        <i class="fas fa-comments"></i>
+        <span>Collaboration</span>
+      </div>
+      <div class="nav-item">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </div> -->
+    </div>
+    
+    <div class="user-profile">
+      <div class="user-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="user-info">
+        <h4 id="empName">Team Member</h4>
+        <p id="empDesignation">Designation</p>
+      </div>
+      <i class="fas fa-sign-out-alt sign-out" onclick="handleEmpLogout()" style="cursor:pointer;"></i>
+    </div>
+    <script>
+      // Populate employee name and designation from localStorage
+      document.addEventListener("DOMContentLoaded", function() {
+        const empName = localStorage.getItem('employeeName') || 'Team Member';
+        const empDesignation = localStorage.getItem('employeeDesignation') || 'Designation';
+        document.getElementById('empName').textContent = empName;
+        document.getElementById('empDesignation').textContent = empDesignation;
+      });
+
+      // Optional: Logout function
+      function handleEmpLogout() {
+        localStorage.removeItem('employeeLoggedIn');
+        localStorage.removeItem('employeeId');
+        localStorage.removeItem('employeeName');
+        localStorage.removeItem('employeeUsername');
+        localStorage.removeItem('employeeDesignation');2
+        window.location.href = "login.html";
+      }
+    </script>
+  </div>
+  
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="header">
+      <div class="greeting">
+        <h1>Employee Dashboard</h1>
+        <p>
+          Welcome back, <span id="greetEmpName"></span>. Here's your team overview.
+        </p>
+      </div>
+      <script>
+        // Set employee name in greeting from localStorage
+        document.addEventListener("DOMContentLoaded", function() {
+          const empName = localStorage.getItem('employeeName') || 'Team Member';
+          const greetNameElem = document.getElementById('greetEmpName');
+          if (greetNameElem) {
+            greetNameElem.textContent = empName;
+          }
+        });
+      </script>
+      
+      <div class="date-card" id="dateCard">
+        <div class="day" id="liveDay"></div>
+        <div class="date" id="liveDate"></div>
+      </div>
+      <script>
+        function updateLiveDateCard() {
+          const now = new Date();
+          const options = { month: 'long', day: 'numeric' };
+          const dayString = now.toLocaleDateString(undefined, options);
+          const weekdayString = now.toLocaleDateString(undefined, { weekday: 'long' });
+          document.getElementById('liveDay').textContent = dayString;
+          document.getElementById('liveDate').textContent = weekdayString;
+        }
+        updateLiveDateCard();
+        setInterval(updateLiveDateCard, 60 * 1000); // update every minute
+      </script>
+    </div>
+    
+    
+    <!-- Team Statistics Cards -->
+    <div class="dashboard-cards">
+      <div class="card">
+        <div class="card-header">
+          <h3>Team Pending Tasks</h3>
+          <i class="fas fa-tasks" style="color: var(--warning);"></i>
+        </div>
+        <div class="card-body">
+          <div class="stat" id="teamPendingTasksCount">0</div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>Team Completed Tasks</h3>
+          <i class="fas fa-check-circle" style="color: var(--success);"></i>
+        </div>
+        <div class="card-body">
+          <div class="stat" id="teamCompletedTasksCount">0</div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>Team In Progress Tasks</h3>
+          <i class="fas fa-chart-line" style="color: var(--primary);"></i>
+        </div>
+        <div class="card-body">
+          <div class="stat" id="teamInProgressTasksCount">0</div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>Team Members</h3>
+          <i class="fas fa-user-check" style="color: var(--secondary);"></i>
+        </div>
+        <div class="card-body">
+          <div class="stat" id="teamMembersCount">0</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Sub-HOD Performance Chart Section -->
+    <div class="performance-chart-section">
+      <div class="performance-chart-header">
+        <h3><i class="fas fa-chart-bar"></i> Sub-HOD Performance Comparison</h3>
+      </div>
+      <div class="chart-container" id="performance-chart-container">
+        <div class="chart-no-data">
+          <i class="fas fa-spinner fa-spin"></i> Loading performance data...
+        </div>
+      </div>
+    </div>
+    
+    <!-- Team Members Section -->
+    <!-- <div class="team-section">
+      <div class="team-card">
+        <div class="team-header">
+          <h3><i class="fas fa-users"></i> Team Members</h3>
+          <div class="notice-stats">
+            <span class="stat-badge">
+              <i class="fas fa-user"></i>
+              <span id="team-count">5</span> Members
+            </span>
+            <span class="stat-badge">
+              <i class="fas fa-user-tie"></i>
+              <span id="hod-name">Mr. Sharma</span> (HOD)
+            </span>
+          </div>
+        </div>
+        
+        <div class="team-members" id="team-container">
+          <div class="team-member">
+            <div class="member-avatar">RS</div>
+            <div class="member-info">
+              <h4>Rajesh Sharma</h4>
+              <p>Head of Department</p>
+            </div>
+          </div>
+          <div class="team-member">
+            <div class="member-avatar">PM</div>
+            <div class="member-info">
+              <h4>Priya Mehta</h4>
+              <p>Senior Executive</p>
+            </div>
+          </div>
+          <div class="team-member">
+            <div class="member-avatar">AK</div>
+            <div class="member-info">
+              <h4>Amit Kumar</h4>
+              <p>Executive</p>
+            </div>
+          </div>
+          <div class="team-member">
+            <div class="member-avatar">SM</div>
+            <div class="member-info">
+              <h4>Sneha Mishra</h4>
+              <p>Executive</p>
+            </div>
+          </div>
+          <div class="team-member">
+            <div class="member-avatar">VK</div>
+            <div class="member-info">
+              <h4>Vikram Singh</h4>
+              <p>Trainee</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="notice-footer">
+          <a href="team_directory.html" class="view-all-notices">
+            <i class="fas fa-arrow-right"></i>
+            View Full Team Directory
+          </a>
+        </div>
+      </div>
+    </div> -->
+    
+    <!-- Notice Board Section -->
+    <!-- <div class="notice-board-section">
+      <div class="notice-board-card">
+        <div class="notice-header">
+          <h3><i class="fas fa-bullhorn"></i> Department Notices</h3>
+          <div class="notice-stats">
+            <span class="stat-badge">
+              <i class="fas fa-newspaper"></i>
+              <span id="notice-count">5</span> Notices
+            </span>
+            <span class="stat-badge urgent">
+              <i class="fas fa-exclamation-triangle"></i>
+              <span id="urgent-count">2</span> Urgent
+            </span>
+          </div>
+        </div>
+        
+        <div class="notice-container" id="notice-container">
+          <div class="loading-notices">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading notices...</p>
+          </div>
+        </div>
+        
+        <div class="notice-footer">
+          <a href="team_notice_board.html" class="view-all-notices">
+            <i class="fas fa-arrow-right"></i>
+            View All Notices
+          </a>
+        </div>
+      </div>
+    </div>
+  </div> -->
+
+  <script>
+    // Add functionality to the sidebar navigation
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function() {
+        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+    
+    // Sign out functionality
+    document.querySelector('.sign-out').addEventListener('click', function() {
+      if(confirm('Are you sure you want to sign out?')) {
+        window.location.href = 'login.html';
+      }
+    });
+    
+    // Load Notices for Team Dashboard
+    function loadNotices() {
+      const noticeContainer = document.getElementById('notice-container');
+      if (!noticeContainer) {
+        // Notice container is commented out, skip loading notices
+        return;
+      }
+      
+      // Simulate API call with sample data
+      setTimeout(() => {
+        const notices = [
+          { title: 'Team Meeting Tomorrow at 11 AM', date: '2023-06-15', urgent: true },
+          { title: 'New Project Kick-off Session', date: '2023-06-14', urgent: true },
+          { title: 'Quarterly Performance Review Schedule', date: '2023-06-12', urgent: false },
+          { title: 'Office Will Remain Closed on June 20', date: '2023-06-10', urgent: false },
+          { title: 'New HR Policies Effective from July 1', date: '2023-06-05', urgent: false }
+        ];
+        
+        noticeContainer.innerHTML = '';
+        
+        notices.forEach(notice => {
+          const noticeItem = document.createElement('div');
+          noticeItem.className = `notice-item ${notice.urgent ? 'urgent' : ''}`;
+          
+          noticeItem.innerHTML = `
+            <div class="item-title">${notice.title}</div>
+            <div class="item-date">Posted on: ${notice.date}</div>
+          `;
+          
+          noticeContainer.appendChild(noticeItem);
+        });
+        
+        // Update counts
+        document.getElementById('notice-count').textContent = notices.length;
+        document.getElementById('urgent-count').textContent = notices.filter(n => n.urgent).length;
+      }, 1000);
+    }
+    
+    // Load Sub-Department Dashboard Statistics
+    function loadSubDepartmentDashboardStats() {
+      fetch("get_sub_department_dashboard_stats.php")
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            // Update team members count
+            document.getElementById("teamMembersCount").textContent = data.team_members_count;
+            
+            // Update pending tasks count
+            document.getElementById("teamPendingTasksCount").textContent = data.pending_tasks_count;
+            
+            // Update completed tasks count
+            document.getElementById("teamCompletedTasksCount").textContent = data.completed_tasks_count;
+            
+            // Update in progress tasks count
+            document.getElementById("teamInProgressTasksCount").textContent = data.in_progress_tasks_count;
+          } else {
+            console.error('Error loading dashboard stats:', data.error);
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching dashboard stats:', error);
+        });
+    }
+    
+    // Load Sub-HOD Performance Chart
+    function loadSubHodPerformanceChart() {
+      fetch("get_sub_hod_performance_chart.php")
+        .then(res => res.json())
+        .then(data => {
+          console.log('Performance chart data:', data);
+          const container = document.getElementById("performance-chart-container");
+          
+          if (!data.success) {
+            container.innerHTML = '<div class="chart-no-data"><i class="fas fa-exclamation-triangle"></i> Error: ' + (data.message || 'Unknown error') + '</div>';
+            return;
+          }
+          
+          if (!data.data || data.data.length === 0) {
+            console.error('Performance Chart: No data returned', data);
+            container.innerHTML = '<div class="chart-no-data"><i class="fas fa-info-circle"></i> No employees found in your department</div>';
+            return;
+          }
+          
+          const performanceData = data.data;
+          console.log('Performance Chart: Processing', performanceData.length, 'employees');
+          const colors = ['#3498db', '#2ecc71', '#f39c12', '#e74c3c', '#9b59b6', '#1abc9c', '#34495e', '#16a085', '#e67e22', '#c0392b'];
+          
+          // Show ALL employees, even with 0% ratings
+          const displayData = performanceData;
+          
+          if (displayData.length === 0) {
+            container.innerHTML = '<div class="chart-no-data"><i class="fas fa-info-circle"></i> No employees found</div>';
+            return;
+          }
+          
+          // Calculate max percentage for scaling (use at least 100 to show scale properly)
+          const maxPercentage = Math.max(...displayData.map(item => item.percentage), 100);
+          
+          // Calculate total count for percentage display
+          const totalCount = displayData.length;
+          
+          let chartHTML = '';
+          
+          displayData.forEach((item, index) => {
+            const percentage = item.percentage;
+            const barWidth = Math.max((percentage / maxPercentage) * 100, 2); // Minimum 2% width for visibility
+            const color = colors[index % colors.length];
+            
+            chartHTML += `
+              <div class="chart-item">
+                <span class="chart-item-name">${item.name}</span>
+                <div class="chart-item-bar-row">
+                  <div class="chart-bar-container">
+                    <div class="chart-bar" style="width: ${barWidth}%; background: ${color};">
+                      ${percentage > 5 ? `<span class="chart-bar-percentage">${percentage.toFixed(2)}%</span>` : ''}
+                    </div>
+                  </div>
+                  <span class="chart-item-value">${percentage.toFixed(2)}%</span>
+                </div>
+              </div>
+            `;
+          });
+          
+          container.innerHTML = chartHTML;
+        })
+        .catch(error => {
+          console.error('Error fetching performance chart:', error);
+          const container = document.getElementById("performance-chart-container");
+          container.innerHTML = '<div class="chart-no-data"><i class="fas fa-exclamation-triangle"></i> Error loading performance data</div>';
+        });
+    }
+    
+    // Initialize the dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      // Load dashboard statistics
+      loadSubDepartmentDashboardStats();
+      
+      // Load performance chart
+      loadSubHodPerformanceChart();
+      
+      // Add delay to ensure DOM is fully loaded
+      setTimeout(() => {
+        loadNotices();
+      }, 100);
+      
+      // Set up auto-refresh for notices every 5 minutes
+      setInterval(loadNotices, 5 * 60 * 1000);
+      
+      // Set up auto-refresh for dashboard stats every 2 minutes
+      setInterval(loadSubDepartmentDashboardStats, 2 * 60 * 1000);
+      
+      // Set up auto-refresh for performance chart every 5 minutes
+      setInterval(loadSubHodPerformanceChart, 5 * 60 * 1000);
+    });
+  </script>
+</body>
+</html>

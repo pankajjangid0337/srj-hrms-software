@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Notice Board</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #64748b;
+      --success: #16a34a;
+      --warning: #ea580c;
+      --danger: #dc2626;
+      --light: #f8fafc;
+      --dark: #0f172a;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      min-height: 100vh;
+    }
+    
+    .notification-card {
+      transition: all 0.3s ease;
+      border-left: 4px solid var(--primary);
+    }
+    
+    .notification-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .notification-card.urgent {
+      border-left-color: var(--danger);
+    }
+    
+    .notification-card.warning {
+      border-left-color: var(--warning);
+    }
+    
+    .notification-card.info {
+      border-left-color: var(--primary);
+    }
+    
+    .notification-card.success {
+      border-left-color: var(--success);
+    }
+    
+    .dropdown-menu {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .dropdown-menu.show {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .btn {
+      transition: all 0.2s ease;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    .notification-dot {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 12px;
+      height: 12px;
+      background-color: var(--danger);
+      border-radius: 50%;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+    
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    
+    .toast.success {
+      border-left: 4px solid var(--success);
+    }
+    
+    .toast.error {
+      border-left: 4px solid var(--danger);
+    }
+    
+    .user-menu {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .user-menu.show {
+      display: block;
+    }
+    
+    .mark-read {
+      opacity: 0.7;
+      border-left: 4px solid #94a3b8 !important;
+    }
+    
+    .mark-read .notification-title {
+      color: #64748b !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <i id="toast-icon" class="fas fa-check-circle text-green-500"></i>
+    <span id="toast-message">Operation completed successfully</span>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white shadow-sm py-4 px-6 flex items-center justify-between sticky top-0 z-10">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+        <i class="fas fa-clipboard-list text-white"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-bold text-gray-800">Employee Notice Board</h2>
+        <p class="text-sm text-gray-500">Stay updated with company announcements</p>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-4">
+      <!-- Search -->
+      <div class="relative hidden md:block">
+        <input type="text" id="search-input" placeholder="Search notices..." class="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-64">
+        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+      </div>
+      
+      <!-- Notifications -->
+      <div class="relative">
+        <button id="notifications-btn" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 relative">
+          <i class="fas fa-bell text-gray-600"></i>
+          <span class="notification-dot"></span>
+        </button>
+        <div id="notifications-menu" class="user-menu absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg z-20 p-0 overflow-hidden">
+          <div class="p-4 border-b">
+            <h3 class="font-medium text-gray-800">Notifications</h3>
+          </div>
+          <div class="max-h-96 overflow-y-auto">
+            <div class="p-3 border-b hover:bg-gray-50 cursor-pointer">
+              <p class="text-sm font-medium">New policy update available</p>
+              <p class="text-xs text-gray-500">2 hours ago</p>
+            </div>
+            <div class="p-3 border-b hover:bg-gray-50 cursor-pointer">
+              <p class="text-sm font-medium">Your leave request was approved</p>
+              <p class="text-xs text-gray-500">Yesterday</p>
+            </div>
+            <div class="p-3 border-b hover:bg-gray-50 cursor-pointer">
+              <p class="text-sm font-medium">System maintenance scheduled</p>
+              <p class="text-xs text-gray-500">2 days ago</p>
+            </div>
+          </div>
+          <div class="p-3 border-t text-center">
+            <a href="#" class="text-sm text-blue-600 hover:underline">View all notifications</a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- User Menu -->
+      <div class="relative">
+        <button id="user-menu-btn" class="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+            <i class="fas fa-user text-blue-600"></i>
+          </div>
+          <div class="hidden md:block text-left">
+            <p class="text-sm font-medium" id="user-name">Employee</p>
+            <p class="text-xs text-gray-500" id="user-department"></p>
+          </div>
+          <i class="fas fa-chevron-down text-xs text-gray-500 hidden md:block"></i>
+        </button>
+        <div id="user-menu" class="user-menu absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg z-20 py-2">
+          <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-user mr-2 text-gray-500"></i> Profile</a>
+          <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-cog mr-2 text-gray-500"></i> Settings</a>
+          <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-question-circle mr-2 text-gray-500"></i> Help</a>
+          <div class="border-t my-2"></div>
+          <a href="#" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100"><i class="fas fa-sign-out-alt mr-2"></i> Logout</a>
+        </div>
+      </div>
+      <script>
+        // Example: Replace with actual user data from session/localStorage/backend
+        // For demonstration, using localStorage. In production, use secure backend/session.
+        document.addEventListener('DOMContentLoaded', function() {
+          // Suppose user info is stored in localStorage as 'user'
+          let user = null;
+          try {
+            user = JSON.parse(localStorage.getItem('user'));
+          } catch (e) {}
+          if (user && user.name) {
+            document.getElementById('user-name').textContent = user.name;
+            if (user.department) {
+              document.getElementById('user-department').textContent = user.department;
+            } else {
+              document.getElementById('user-department').textContent = '';
+            }
+          } else {
+            // fallback if not logged in
+            document.getElementById('user-name').textContent = 'Employee';
+            document.getElementById('user-department').textContent = '';
+          }
+        });
+      </script>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="p-6">
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+      <div class="bg-white p-5 rounded-xl shadow border-l-4 border-blue-500">
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="text-sm text-gray-500">Unread Notices</p>
+            <h3 class="text-2xl font-bold text-gray-800">5</h3>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+            <i class="fas fa-envelope text-blue-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white p-5 rounded-xl shadow border-l-4 border-green-500">
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="text-sm text-gray-500">Urgent Notices</p>
+            <h3 class="text-2xl font-bold text-gray-800">2</h3>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+            <i class="fas fa-exclamation-circle text-green-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white p-5 rounded-xl shadow border-l-4 border-purple-500">
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="text-sm text-gray-500">This Week</p>
+            <h3 class="text-2xl font-bold text-gray-800">8</h3>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
+            <i class="fas fa-calendar-week text-purple-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="bg-white rounded-xl shadow p-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <h3 class="font-medium text-gray-700">Company Notices</h3>
+        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">24 items</span>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <!-- Filter Dropdown -->
+        <div class="relative">
+          <button id="filter-btn" class="flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200">
+            <i class="fas fa-filter text-gray-600"></i>
+            <span>Filter</span>
+            <i class="fas fa-chevron-down text-xs ml-1"></i>
+          </button>
+          <div id="filter-menu" class="dropdown-menu absolute left-0 mt-2 w-48 bg-white rounded-lg shadow-lg z-20 p-2">
+            <label class="flex items-center p-2 hover:bg-gray-100 rounded cursor-pointer">
+              <input type="checkbox" class="filter-option mr-2" value="urgent" checked>
+              <span>Urgent</span>
+            </label>
+            <label class="flex items-center p-2 hover:bg-gray-100 rounded cursor-pointer">
+              <input type="checkbox" class="filter-option mr-2" value="unread" checked>
+              <span>Unread</span>
+            </label>
+            <label class="flex items-center p-2 hover:bg-gray-100 rounded cursor-pointer">
+              <input type="checkbox" class="filter-option mr-2" value="hr">
+              <span>HR Department</span>
+            </label>
+            <label class="flex items-center p-2 hover:bg-gray-100 rounded cursor-pointer">
+              <input type="checkbox" class="filter-option mr-2" value="it">
+              <span>IT Department</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Sort Dropdown -->
+        <div class="relative">
+          <button id="sort-btn" class="flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200">
+            <i class="fas fa-sort text-gray-600"></i>
+            <span>Sort</span>
+            <i class="fas fa-chevron-down text-xs ml-1"></i>
+          </button>
+          <div id="sort-menu" class="dropdown-menu absolute left-0 mt-2 w-48 bg-white rounded-lg shadow-lg z-20 p-2">
+            <button class="sort-option w-full text-left p-2 hover:bg-gray-100 rounded" data-sort="newest">Newest First</button>
+            <button class="sort-option w-full text-left p-2 hover:bg-gray-100 rounded" data-sort="oldest">Oldest First</button>
+            <button class="sort-option w-full text-left p-2 hover:bg-gray-100 rounded" data-sort="priority">By Priority</button>
+            <button class="sort-option w-full text-left p-2 hover:bg-gray-100 rounded" data-sort="department">By Department</button>
+          </div>
+        </div>
+        
+        <!-- Mobile Search Button -->
+        <button id="mobile-search-btn" class="md:hidden w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center hover:bg-gray-200">
+          <i class="fas fa-search text-gray-600"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search Bar -->
+    <div id="mobile-search" class="bg-white rounded-xl shadow p-4 mb-6 hidden">
+      <div class="relative">
+        <input type="text" placeholder="Search notices..." class="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-full">
+        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white rounded-xl shadow mb-6">
+      <div class="border-b">
+        <div class="flex flex-wrap -mb-px px-4">
+          <button class="tab-btn py-4 px-4 text-blue-600 border-b-2 border-blue-600 font-medium" data-tab="all">All Notices</button>
+          <button class="tab-btn py-4 px-4 text-gray-500 hover:text-gray-700 font-medium" data-tab="unread">Unread</button>
+          <button class="tab-btn py-4 px-4 text-gray-500 hover:text-gray-700 font-medium" data-tab="urgent">Urgent</button>
+          <button class="tab-btn py-4 px-4 text-gray-500 hover:text-gray-700 font-medium" data-tab="hr">HR</button>
+          <button class="tab-btn py-4 px-4 text-gray-500 hover:text-gray-700 font-medium" data-tab="it">IT</button>
+        </div>
+      </div>
+      
+      <!-- Notices List -->
+      <div class="p-4" id="notices-container">
+        <!-- Notices will be loaded dynamically from database -->
+        <div class="text-center py-10 text-gray-500">
+          <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+          <p>Loading notices...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="bg-white rounded-xl shadow p-4 flex items-center justify-between">
+      <div class="text-sm text-gray-500">
+        Showing 1 to 4 of 24 results
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="w-10 h-10 rounded-lg flex items-center justify-center border hover:bg-gray-100">
+          <i class="fas fa-chevron-left text-gray-600"></i>
+        </button>
+        <button class="w-10 h-10 rounded-lg flex items-center justify-center border bg-blue-600 text-white">1</button>
+        <button class="w-10 h-10 rounded-lg flex items-center justify-center border hover:bg-gray-100">2</button>
+        <button class="w-10 h-10 rounded-lg flex items-center justify-center border hover:bg-gray-100">3</button>
+        <button class="w-10 h-10 rounded-lg flex items-center justify-center border hover:bg-gray-100">4</button>
+        <button class="w-10 h-10 rounded-lg flex items-center justify-center border hover:bg-gray-100">
+          <i class="fas fa-chevron-right text-gray-600"></i>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Load notices from database
+    function loadNoticesFromDatabase() {
+      fetch('get_notices.php')
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            renderNotices(data.notices);
+            updateStats(data.stats);
+          } else {
+            console.error('Error loading notices:', data.error);
+            showToast('Error loading notices: ' + data.error, 'error');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          showToast('Network error loading notices', 'error');
+        });
+    }
+    
+    // Render notices in the container
+    function renderNotices(notices) {
+      const container = document.getElementById('notices-container');
+      const paginationSection = document.querySelector('.bg-white.rounded-xl.shadow.p-4.flex.items-center.justify-between');
+      container.innerHTML = '';
+      
+      if (notices.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-gray-500">
+            <i class="fas fa-clipboard-list text-4xl mb-3"></i>
+            <p>No notices found</p>
+          </div>
+        `;
+        // Hide pagination when no notices
+        if (paginationSection) {
+          paginationSection.style.display = 'none';
+        }
+        return;
+      }
+      
+      // Show pagination when notices exist
+      if (paginationSection) {
+        paginationSection.style.display = 'flex';
+        // Update pagination info
+        const paginationInfo = paginationSection.querySelector('.text-sm.text-gray-500');
+        if (paginationInfo) {
+          paginationInfo.textContent = `Showing 1 to ${Math.min(notices.length, 4)} of ${notices.length} results`;
+        }
+      }
+      
+      notices.forEach(notice => {
+        const noticeEl = createNoticeElement(notice);
+        container.appendChild(noticeEl);
+      });
+    }
+    
+    // Create notice DOM element
+    function createNoticeElement(notice) {
+      const priorityClasses = {
+        urgent: 'urgent',
+        warning: 'warning',
+        info: 'info',
+        success: 'success'
+      };
+      
+      const priorityLabels = {
+        urgent: 'Urgent',
+        warning: 'Policy Update',
+        info: 'Information',
+        success: 'Announcement'
+      };
+      
+      const priorityColors = {
+        urgent: 'red',
+        warning: 'orange',
+        info: 'blue',
+        success: 'green'
+      };
+      
+      const elapsedTime = getElapsedTime(notice.start_date);
+      
+      const noticeEl = document.createElement('div');
+      noticeEl.className = `notification-card ${priorityClasses[notice.priority] || ''} bg-white rounded-lg shadow-sm border p-5 mb-4`;
+      noticeEl.innerHTML = `
+        <div class="flex justify-between items-start">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="bg-${priorityColors[notice.priority]}-100 text-${priorityColors[notice.priority]}-800 text-xs px-2 py-1 rounded-full">${priorityLabels[notice.priority]}</span>
+              <span class="text-xs text-gray-500">Posted: ${elapsedTime}</span>
+              <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">Unread</span>
+            </div>
+            <h3 class="font-bold text-lg mb-2 text-gray-800">${notice.title}</h3>
+            <p class="text-gray-600 mb-3">${notice.description}</p>
+            <div class="flex items-center gap-4 text-sm text-gray-500">
+              <span><i class="far fa-user-circle mr-1"></i> ${notice.department}</span>
+              <span><i class="far fa-clock mr-1"></i> ${notice.expiry_date ? 'Expires: ' + formatDate(notice.expiry_date) : 'No expiration'}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="mark-read-btn w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100" title="Mark as read">
+              <i class="fas fa-check-circle text-gray-500"></i>
+            </button>
+            <button class="bookmark-btn w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100" title="Bookmark">
+              <i class="far fa-bookmark text-gray-500"></i>
+            </button>
+          </div>
+        </div>
+      `;
+      
+      return noticeEl;
+    }
+    
+    // Update statistics
+    function updateStats(stats) {
+      // Update the stats cards if they exist
+      const unreadElement = document.querySelector('.bg-white.p-5.rounded-xl.shadow.border-l-4.border-blue-500 h3');
+      const urgentElement = document.querySelector('.bg-white.p-5.rounded-xl.shadow.border-l-4.border-green-500 h3');
+      const weeklyElement = document.querySelector('.bg-white.p-5.rounded-xl.shadow.border-l-4.border-purple-500 h3');
+      
+      if (unreadElement) unreadElement.textContent = stats.total || 0;
+      if (urgentElement) urgentElement.textContent = stats.urgent || 0;
+      if (weeklyElement) weeklyElement.textContent = stats.active || 0;
+    }
+    
+    // Format date for display
+    function formatDate(dateString) {
+      if (!dateString) return 'No date';
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    
+    // Get elapsed time string
+    function getElapsedTime(dateString) {
+      if (!dateString) return 'Unknown date';
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      const diffDays = Math.floor(diffMs / 86400000);
+      
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins} minutes ago`;
+      if (diffHours < 24) return `${diffHours} hours ago`;
+      if (diffDays === 1) return 'Yesterday';
+      if (diffDays < 7) return `${diffDays} days ago`;
+      
+      return formatDate(dateString);
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // Load notices from database
+      loadNoticesFromDatabase();
+      // Tab functionality
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      
+      tabButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const tab = this.getAttribute('data-tab');
+          
+          // Remove active class from all tabs
+          tabButtons.forEach(btn => {
+            btn.classList.remove('text-blue-600', 'border-blue-600');
+            btn.classList.add('text-gray-500', 'hover:text-gray-700');
+          });
+          
+          // Add active class to clicked tab
+          this.classList.add('text-blue-600', 'border-blue-600');
+          this.classList.remove('text-gray-500', 'hover:text-gray-700');
+          
+          // Filter notices based on tab
+          filterNoticesByTab(tab);
+        });
+      });
+      
+      // Filter notices by tab
+      function filterNoticesByTab(tab) {
+        const notices = document.querySelectorAll('.notification-card');
+        
+        notices.forEach(notice => {
+          if (tab === 'all') {
+            notice.style.display = 'block';
+          } else if (tab === 'unread') {
+            if (notice.querySelector('.bg-blue-100')) {
+              notice.style.display = 'block';
+            } else {
+              notice.style.display = 'none';
+            }
+          } else if (tab === 'urgent') {
+            if (notice.classList.contains('urgent')) {
+              notice.style.display = 'block';
+            } else {
+              notice.style.display = 'none';
+            }
+          } else if (tab === 'hr') {
+            if (notice.querySelector('.fa-user-circle').parentElement.textContent.includes('HR')) {
+              notice.style.display = 'block';
+            } else {
+              notice.style.display = 'none';
+            }
+          } else if (tab === 'it') {
+            if (notice.querySelector('.fa-user-circle').parentElement.textContent.includes('IT')) {
+              notice.style.display = 'block';
+            } else {
+              notice.style.display = 'none';
+            }
+          }
+        });
+      }
+      
+      // Dropdown functionality
+      const filterBtn = document.getElementById('filter-btn');
+      const filterMenu = document.getElementById('filter-menu');
+      const sortBtn = document.getElementById('sort-btn');
+      const sortMenu = document.getElementById('sort-menu');
+      const notificationsBtn = document.getElementById('notifications-btn');
+      const notificationsMenu = document.getElementById('notifications-menu');
+      const userMenuBtn = document.getElementById('user-menu-btn');
+      const userMenu = document.getElementById('user-menu');
+      const mobileSearchBtn = document.getElementById('mobile-search-btn');
+      const mobileSearch = document.getElementById('mobile-search');
+      
+      filterBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        filterMenu.classList.toggle('show');
+        sortMenu.classList.remove('show');
+        notificationsMenu.classList.remove('show');
+        userMenu.classList.remove('show');
+      });
+      
+      sortBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        sortMenu.classList.toggle('show');
+        filterMenu.classList.remove('show');
+        notificationsMenu.classList.remove('show');
+        userMenu.classList.remove('show');
+      });
+      
+      notificationsBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        notificationsMenu.classList.toggle('show');
+        filterMenu.classList.remove('show');
+        sortMenu.classList.remove('show');
+        userMenu.classList.remove('show');
+      });
+      
+      userMenuBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        userMenu.classList.toggle('show');
+        filterMenu.classList.remove('show');
+        sortMenu.classList.remove('show');
+        notificationsMenu.classList.remove('show');
+      });
+      
+      mobileSearchBtn.addEventListener('click', function() {
+        mobileSearch.classList.toggle('hidden');
+      });
+      
+      // Close dropdowns when clicking outside
+      document.addEventListener('click', function() {
+        filterMenu.classList.remove('show');
+        sortMenu.classList.remove('show');
+        notificationsMenu.classList.remove('show');
+        userMenu.classList.remove('show');
+      });
+      
+      // Prevent dropdowns from closing when clicking inside them
+      filterMenu.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+      
+      sortMenu.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+      
+      notificationsMenu.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+      
+      userMenu.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+      
+      // Sort options
+      const sortOptions = document.querySelectorAll('.sort-option');
+      
+      sortOptions.forEach(option => {
+        option.addEventListener('click', function() {
+          const sortBy = this.getAttribute('data-sort');
+          sortNotices(sortBy);
+        });
+      });
+      
+      // Sort notices
+      function sortNotices(sortBy) {
+        // This would be more complex in a real application
+        // For demo purposes, we'll just show a toast notification
+        showToast(`Notices sorted by ${sortBy}`);
+      }
+      
+      // Filter options
+      const filterOptions = document.querySelectorAll('.filter-option');
+      
+      filterOptions.forEach(option => {
+        option.addEventListener('change', function() {
+          // This would filter notices based on selected options
+          // For demo purposes, we'll just show a toast notification
+          const selectedFilters = Array.from(document.querySelectorAll('.filter-option:checked'))
+            .map(opt => opt.value);
+          showToast(`Filters applied: ${selectedFilters.join(', ')}`);
+        });
+      });
+      
+      // Search functionality
+      const searchInput = document.getElementById('search-input');
+      
+      searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const notices = document.querySelectorAll('.notification-card');
+        
+        notices.forEach(notice => {
+          const title = notice.querySelector('h3').textContent.toLowerCase();
+          const content = notice.querySelector('p').textContent.toLowerCase();
+          
+          if (title.includes(searchTerm) || content.includes(searchTerm)) {
+            notice.style.display = 'block';
+          } else {
+            notice.style.display = 'none';
+          }
+        });
+      });
+      
+      // Mark as read functionality
+      const markReadButtons = document.querySelectorAll('.mark-read-btn, .mark-unread-btn');
+      
+      markReadButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const notice = this.closest('.notification-card');
+          
+          if (this.classList.contains('mark-read-btn')) {
+            notice.classList.add('mark-read');
+            this.innerHTML = '<i class="fas fa-undo-alt text-gray-500"></i>';
+            this.classList.remove('mark-read-btn');
+            this.classList.add('mark-unread-btn');
+            this.title = 'Mark as unread';
+            
+            // Remove unread badge if exists
+            const unreadBadge = notice.querySelector('.bg-blue-100');
+            if (unreadBadge) {
+              unreadBadge.remove();
+            }
+            
+            showToast('Notice marked as read');
+          } else {
+            notice.classList.remove('mark-read');
+            this.innerHTML = '<i class="fas fa-check-circle text-gray-500"></i>';
+            this.classList.remove('mark-unread-btn');
+            this.classList.add('mark-read-btn');
+            this.title = 'Mark as read';
+            
+            // Add unread badge
+            const badgeContainer = notice.querySelector('.flex.items-center.gap-2.mb-2');
+            badgeContainer.innerHTML += '<span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">Unread</span>';
+            
+            showToast('Notice marked as unread');
+          }
+        });
+      });
+      
+      // Bookmark functionality
+      const bookmarkButtons = document.querySelectorAll('.bookmark-btn');
+      
+      bookmarkButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          if (this.querySelector('.far')) {
+            // Not bookmarked, so bookmark it
+            this.innerHTML = '<i class="fas fa-bookmark text-yellow-500"></i>';
+            this.classList.add('bg-yellow-50', 'hover:bg-yellow-100');
+            showToast('Notice bookmarked');
+          } else {
+            // Already bookmarked, so remove bookmark
+            this.innerHTML = '<i class="far fa-bookmark text-gray-500"></i>';
+            this.classList.remove('bg-yellow-50', 'hover:bg-yellow-100');
+            showToast('Bookmark removed');
+          }
+        });
+      });
+      
+      // Show toast notification
+      function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const toastIcon = document.getElementById('toast-icon');
+        const toastMessage = document.getElementById('toast-message');
+        
+        toast.className = 'toast';
+        toast.classList.add(type);
+        toast.classList.add('show');
+        
+        if (type === 'success') {
+          toastIcon.className = 'fas fa-check-circle text-green-500';
+        } else {
+          toastIcon.className = 'fas fa-exclamation-circle text-red-500';
+        }
+        
+        toastMessage.textContent = message;
+        
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3000);
+      }
+      
+      // Notification cards hover effect
+      const notificationCards = document.querySelectorAll('.notification-card');
+      
+      notificationCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+          this.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)';
+          this.style.transform = 'translateY(-3px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+          this.style.boxShadow = '';
+          this.style.transform = '';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

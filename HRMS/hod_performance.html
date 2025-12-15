@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HOD Performance</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f7fa;
+      color: #2c3e50;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px 60px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 600;
+      color: #1f2d3d;
+      margin-bottom: 20px;
+    }
+
+    .filter-card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .targets-card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    .targets-header {
+      padding: 18px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .targets-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      color: #1f2937;
+    }
+
+    .targets-table thead {
+      background: #f1f5f9;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .targets-table th,
+    .targets-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .targets-table th {
+      font-weight: 600;
+    }
+
+    .targets-table tbody tr {
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .targets-table tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-not-achieved {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status-achieved {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-not-exceeded {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .summary-row {
+      background-color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .summary-row td {
+      border-top: 2px solid #e2e8f0;
+      padding: 16px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 35px;
+      height: 35px;
+      padding: 0;
+      border-radius: 6px;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      margin-right: 8px;
+    }
+
+    .action-btn:last-child {
+      margin-right: 0;
+    }
+
+    .action-btn i {
+      font-size: 16px;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.9;
+    }
+
+    .action-btn:active {
+      transform: translateY(0);
+    }
+
+    .edit-btn {
+      background: #3b82f6;
+      box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+    }
+
+    .edit-btn:hover {
+      box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4);
+    }
+
+    .delete-btn {
+      background: #ef4444;
+      box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
+    }
+
+    .delete-btn:hover {
+      box-shadow: 0 4px 8px rgba(239, 68, 68, 0.4);
+    }
+
+    .view-btn {
+      background: #10b981;
+      box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+    }
+
+    .view-btn:hover {
+      box-shadow: 0 4px 8px rgba(16, 185, 129, 0.4);
+    }
+
+    .add-title-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 6px rgba(139, 92, 246, 0.25);
+    }
+
+    .add-title-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(139, 92, 246, 0.35);
+    }
+
+    .add-title-btn:active {
+      transform: translateY(0);
+    }
+
+    .add-title-btn i {
+      font-size: 14px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      animation: modalIn 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes modalIn {
+      from { transform: translateY(15px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: #64748b;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .close-btn:hover {
+      color: #1f2937;
+    }
+
+    .modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      flex: 1;
+      max-height: calc(90vh - 140px);
+    }
+
+    .modal-actions {
+      padding: 16px 24px 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .view-detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .view-detail-item:last-child {
+      border-bottom: none;
+    }
+
+    .view-detail-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .view-detail-value {
+      font-size: 14px;
+      color: #1f2937;
+      padding: 8px 12px;
+      background-color: #f8fafc;
+      border-radius: 6px;
+      min-height: 20px;
+    }
+
+    .view-detail-value.empty {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background-color: #e0f2fe;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .file-item a {
+      color: #6366f1;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .file-item a:hover {
+      text-decoration: underline;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-group input,
+    .input-group select {
+      width: 96%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5f5;
+      font-size: 14px;
+      color: #0f172a;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-group input:focus,
+    .input-group select:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    .btn-cancel {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.25);
+    }
+
+    .btn-cancel,
+    .btn-save {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-cancel:hover,
+    .btn-save:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-cancel:active,
+    .btn-save:active {
+      transform: translateY(0);
+    }
+
+    .filter-header {
+      background: #f8fafc;
+      padding: 18px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .filter-body {
+      padding: 26px 24px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(200px, 1fr));
+      gap: 24px;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    select,
+    input[type="date"] {
+      width: 95%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5f5;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      appearance: none;
+    }
+
+    select:focus,
+    input[type="date"]:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      min-width: 140px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      color: #ffffff;
+    }
+
+    .btn-search {
+      background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%);
+      box-shadow: 0 10px 18px rgba(14, 165, 233, 0.25);
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      box-shadow: 0 10px 18px rgba(99, 102, 241, 0.28);
+    }
+
+    .btn i {
+      font-size: 14px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      filter: brightness(0.98);
+    }
+
+    @media (max-width: 1024px) {
+      .filter-body {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .filter-body {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        justify-content: flex-start;
+        grid-column: 1 / -1;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .targets-table thead {
+        display: none;
+      }
+
+      .targets-table tbody tr {
+        display: block;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .targets-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .targets-table tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .action-btn {
+        width: 36px;
+        height: 36px;
+        margin-right: 6px;
+      }
+      
+      .action-btn i {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>HOD Performance Report</h1>
+
+    <div class="filter-card">
+      <div class="filter-header">Filter</div>
+      <div class="filter-body">
+        <div class="form-group">
+          <label for="departmentSelect">Department</label>
+          <select id="departmentSelect">
+            <option value="">Select Department</option>
+            <option value="HSM">HSM</option>
+            <option value="HBM">HBM</option>
+            <option value="SMS">SMS</option>
+            <option value="PTM">PTM</option>
+            <option value="HR">HR</option>
+            <option value="MARKETING">MARKETING</option>
+            <option value="ADMINISTRATION">ADMINISTRATION</option>
+            <option value="QUALITY LAB">QUALITY LAB</option>
+            <option value="Store and Purchase">Store and Purchase</option>
+            <option value="Civil">Civil</option>
+            <option value="Account">Account</option>
+            <option value="Research and Development">Research and Development</option>
+            <option value="IT">IT</option>
+            <option value="Director">Director</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="employeeSelect">HOD/Employee</label>
+          <select id="employeeSelect">
+            <option value="">Select HOD/Employee</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="typeSelect">Type</label>
+          <select id="typeSelect">
+            <option value="monthly">Monthly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="dateInput">Date</label>
+          <input type="date" id="dateInput" value="2025-11-10">
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-search" id="searchBtn">Search</button>
+          <button class="btn btn-export"><i class="fas fa-cloud-download-alt" style="margin-right: 8px;"></i>Export Report</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 600; color: #1f2937;"></i> Performance Targets</h2>
+      <button class="add-title-btn" id="addTitleBtn">
+        <i class="fas fa-plus"></i>Add Title
+      </button>
+    </div>
+
+    <div class="targets-card">
+      <div class="table-wrapper">
+        <table class="targets-table">
+          <thead>
+            <tr>
+              <th style="width: 8%;">SR NO#</th>
+              <th style="width: 20%;">CRITERIA</th>
+              <th style="width: 10%;">TARGET</th>
+              <th style="width: 10%;">ACHIEVED</th>
+              <th style="width: 12%;">STATUS</th>
+              <th style="width: 22%;">WEIGHTAGE(%) / ACHIEVED(%)</th>
+              <th style="width: 18%;">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="performanceTableBody">
+            <!-- Rows will be populated dynamically -->
+          </tbody>
+          <tfoot>
+            <tr class="summary-row">
+              <td colspan="5" style="text-align: right; font-weight: 600;">Total:</td>
+              <td id="totalWeightageAchieved" style="font-weight: 600;">100 / 0.00</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Target</h3>
+        <button class="close-btn" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label for="editHodEmployee">HOD/Employee</label>
+          <input type="text" id="editHodEmployee" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+        </div>
+        <div class="input-group">
+          <label for="editTitle">Criteria (Title)</label>
+          <input type="text" id="editTitle">
+        </div>
+        <div class="input-group">
+          <label for="editMonthly">Target</label>
+          <input type="number" id="editMonthly" min="0">
+        </div>
+        <div class="input-group">
+          <label for="editAchieved">Achieved</label>
+          <input type="number" id="editAchieved" min="0">
+        </div>
+        <div class="input-group">
+          <label for="editWeightage">Weightage (%)</label>
+          <input type="number" id="editWeightage" min="0" max="100" step="0.01">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelEdit">Cancel</button>
+        <button class="btn-save" id="saveEdit">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add New Target</h3>
+        <button class="close-btn" id="closeAddModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label for="addHodEmployee">HOD/Employee</label>
+          <input type="text" id="addHodEmployee" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+        </div>
+        <div class="input-group">
+          <label for="addTitle">Criteria (Title)</label>
+          <input type="text" id="addTitle" placeholder="Enter criteria">
+        </div>
+        <div class="input-group">
+          <label for="addMonthly">Target</label>
+          <input type="number" id="addMonthly" min="0" placeholder="Enter target">
+        </div>
+        <div class="input-group">
+          <label for="addWeightage">Weightage (%)</label>
+          <input type="number" id="addWeightage" min="0" max="100" step="0.01" placeholder="Enter weightage percentage">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelAdd">Cancel</button>
+        <button class="btn-save" id="saveAdd">Add Target</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="viewModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>View Performance Details</h3>
+        <button class="close-btn" id="closeViewModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="view-detail-item">
+          <div class="view-detail-label">HOD/Employee</div>
+          <div class="view-detail-value" id="viewHodEmployee">-</div>
+        </div>
+        <div class="view-detail-item">
+          <div class="view-detail-label">Criteria (Title)</div>
+          <div class="view-detail-value" id="viewTitle">-</div>
+        </div>
+        <div class="view-detail-item">
+          <div class="view-detail-label">Target</div>
+          <div class="view-detail-value" id="viewTarget">-</div>
+        </div>
+        <div class="view-detail-item">
+          <div class="view-detail-label">Achieved</div>
+          <div class="view-detail-value" id="viewAchieved">-</div>
+        </div>
+        <div class="view-detail-item">
+          <div class="view-detail-label">Weightage (%)</div>
+          <div class="view-detail-value" id="viewWeightage">-</div>
+        </div>
+        <div class="view-detail-item">
+          <div class="view-detail-label">Comment</div>
+          <div class="view-detail-value" id="viewComment">-</div>
+        </div>
+        <div class="view-detail-item">
+          <div class="view-detail-label">File Upload</div>
+          <div class="view-detail-value" id="viewFileUpload">-</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeViewBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const editModal = document.getElementById('editModal');
+    const closeModalBtn = document.getElementById('closeModal');
+    const cancelEditBtn = document.getElementById('cancelEdit');
+    const saveEditBtn = document.getElementById('saveEdit');
+    const titleInput = document.getElementById('editTitle');
+    const monthlyInput = document.getElementById('editMonthly');
+    const editAchievedInput = document.getElementById('editAchieved');
+    const editWeightageInput = document.getElementById('editWeightage');
+    const editHodEmployeeInput = document.getElementById('editHodEmployee');
+
+    const addModal = document.getElementById('addModal');
+    const addTitleBtn = document.getElementById('addTitleBtn');
+    const closeAddModalBtn = document.getElementById('closeAddModal');
+    const cancelAddBtn = document.getElementById('cancelAdd');
+    const saveAddBtn = document.getElementById('saveAdd');
+    const addTitleInput = document.getElementById('addTitle');
+    const addMonthlyInput = document.getElementById('addMonthly');
+    const addWeightageInput = document.getElementById('addWeightage');
+    const addHodEmployeeInput = document.getElementById('addHodEmployee');
+
+    const viewModal = document.getElementById('viewModal');
+    const closeViewModalBtn = document.getElementById('closeViewModal');
+    const closeViewBtn = document.getElementById('closeViewBtn');
+    const tbody = document.getElementById('performanceTableBody');
+    let currentEditRow = null;
+    const departmentSelect = document.getElementById('departmentSelect');
+    const employeeSelect = document.getElementById('employeeSelect');
+    let allHodEmployees = [];
+    let rowCounter = 0;
+
+    // Helper function to calculate status
+    function calculateStatus(target, achieved) {
+      const targetNum = parseFloat(target) || 0;
+      const achievedNum = parseFloat(achieved) || 0;
+      
+      if (targetNum === 0) {
+        if (achievedNum === 0) {
+          return { text: 'Achieved', class: 'status-achieved' };
+        } else {
+          return { text: 'Not Exceeded', class: 'status-not-exceeded' };
+        }
+      }
+      
+      if (achievedNum >= targetNum) {
+        return { text: 'Achieved', class: 'status-achieved' };
+      } else {
+        return { text: 'Not Achieved', class: 'status-not-achieved' };
+      }
+    }
+
+    // Helper function to calculate achieved percentage
+    function calculateAchievedPercentage(target, achieved, weightage) {
+      const targetNum = parseFloat(target) || 0;
+      const achievedNum = parseFloat(achieved) || 0;
+      const weightageNum = parseFloat(weightage) || 0;
+      
+      if (targetNum === 0) {
+        return weightageNum; // If target is 0 and achieved is 0, give full weightage
+      }
+      
+      const percentage = (achievedNum / targetNum) * 100;
+      const achievedWeightage = (percentage / 100) * weightageNum;
+      return achievedWeightage;
+    }
+
+    // Function to update summary row
+    function updateSummaryRow() {
+      const rows = tbody.querySelectorAll('tr');
+      let totalWeightage = 0;
+      let totalAchieved = 0;
+      
+      rows.forEach(row => {
+        // Only count visible rows
+        if (row.style.display === 'none') {
+          return;
+        }
+        
+        const weightageCell = row.querySelector('td[data-weightage]');
+        const achievedCell = row.querySelector('td[data-achieved-percentage]');
+        
+        if (weightageCell && achievedCell) {
+          const weightage = parseFloat(weightageCell.getAttribute('data-weightage')) || 0;
+          const achieved = parseFloat(achievedCell.getAttribute('data-achieved-percentage')) || 0;
+          totalWeightage += weightage;
+          totalAchieved += achieved;
+        }
+      });
+      
+      document.getElementById('totalWeightageAchieved').textContent = `${totalWeightage.toFixed(2)} / ${totalAchieved.toFixed(2)}`;
+    }
+
+    function openModal(row) {
+      currentEditRow = row;
+      const rowId = row.getAttribute('data-id');
+      const cells = row.querySelectorAll('td');
+      
+      if (cells.length >= 6) {
+        const title = cells[1].textContent.trim();
+        const target = cells[2].textContent.trim();
+        const achieved = cells[3].textContent.trim();
+        const weightage = row.getAttribute('data-weightage') || '';
+        
+        if (rowId) {
+          currentEditRow.setAttribute('data-edit-id', rowId);
+        }
+        
+        editHodEmployeeInput.value = row.getAttribute('data-hod-employee') || '-';
+        titleInput.value = title;
+        monthlyInput.value = target;
+        editAchievedInput.value = achieved;
+        editWeightageInput.value = weightage;
+      }
+      
+      editModal.classList.add('active');
+    }
+
+    function closeModal() {
+      editModal.classList.remove('active');
+      currentEditRow = null;
+    }
+
+    function openViewModal(row) {
+      const cells = row.querySelectorAll('td');
+      const hodEmployee = row.getAttribute('data-hod-employee') || '-';
+      const title = cells[1] ? cells[1].textContent.trim() : '-';
+      const target = cells[2] ? cells[2].textContent.trim() : '-';
+      const achieved = cells[3] ? cells[3].textContent.trim() : '-';
+      const weightage = row.getAttribute('data-weightage') || '-';
+      const comment = row.getAttribute('data-comment') || '';
+      const fileUpload = row.getAttribute('data-file-upload') || '';
+
+      // Set values in view modal
+      document.getElementById('viewHodEmployee').textContent = hodEmployee;
+      document.getElementById('viewTitle').textContent = title;
+      document.getElementById('viewTarget').textContent = target;
+      document.getElementById('viewAchieved').textContent = achieved;
+      document.getElementById('viewWeightage').textContent = weightage !== '-' ? weightage + '%' : '-';
+
+      // Handle comment
+      const viewCommentEl = document.getElementById('viewComment');
+      if (comment && comment.trim()) {
+        viewCommentEl.textContent = comment;
+        viewCommentEl.classList.remove('empty');
+      } else {
+        viewCommentEl.textContent = 'No comment added';
+        viewCommentEl.classList.add('empty');
+      }
+
+      // Handle file upload
+      const viewFileUploadEl = document.getElementById('viewFileUpload');
+      if (fileUpload && fileUpload.trim()) {
+        try {
+          const files = JSON.parse(fileUpload);
+          if (Array.isArray(files) && files.length > 0) {
+            const fileList = document.createElement('div');
+            fileList.className = 'file-list';
+            
+            files.forEach((filePath) => {
+              const fileName = filePath.split('/').pop();
+              const fileItem = document.createElement('div');
+              fileItem.className = 'file-item';
+              
+              const fileNameSpan = document.createElement('span');
+              fileNameSpan.textContent = fileName;
+              
+              const downloadLink = document.createElement('a');
+              downloadLink.href = filePath;
+              downloadLink.target = '_blank';
+              downloadLink.textContent = 'View';
+              
+              fileItem.appendChild(fileNameSpan);
+              fileItem.appendChild(downloadLink);
+              fileList.appendChild(fileItem);
+            });
+            
+            viewFileUploadEl.innerHTML = '';
+            viewFileUploadEl.appendChild(fileList);
+            viewFileUploadEl.classList.remove('empty');
+          } else {
+            viewFileUploadEl.textContent = 'No files uploaded';
+            viewFileUploadEl.classList.add('empty');
+          }
+        } catch (e) {
+          console.error('Error parsing file upload JSON:', e);
+          viewFileUploadEl.textContent = 'No files uploaded';
+          viewFileUploadEl.classList.add('empty');
+        }
+      } else {
+        viewFileUploadEl.textContent = 'No files uploaded';
+        viewFileUploadEl.classList.add('empty');
+      }
+
+      viewModal.classList.add('active');
+    }
+
+    function closeViewModal() {
+      viewModal.classList.remove('active');
+    }
+
+    // View modal event listeners
+    [closeViewModalBtn, closeViewBtn].forEach(btn => btn.addEventListener('click', closeViewModal));
+    
+    viewModal.addEventListener('click', (event) => {
+      if (event.target === viewModal) {
+        closeViewModal();
+      }
+    });
+
+    function openAddModal() {
+      const selectedEmployeeId = employeeSelect.value;
+      
+      if (!selectedEmployeeId) {
+        alert('Please select a HOD/Employee first');
+        return;
+      }
+      
+      // Get selected employee name
+      const selectedOption = employeeSelect.options[employeeSelect.selectedIndex];
+      const employeeName = selectedOption.textContent;
+      
+      addHodEmployeeInput.value = employeeName;
+      addTitleInput.value = '';
+      addMonthlyInput.value = '';
+      addWeightageInput.value = '';
+      addModal.classList.add('active');
+      // Focus on title input for immediate typing
+      setTimeout(() => {
+        addTitleInput.focus();
+      }, 100);
+    }
+
+    function closeAddModal() {
+      addModal.classList.remove('active');
+      addHodEmployeeInput.value = '';
+      addTitleInput.value = '';
+      addMonthlyInput.value = '';
+      addWeightageInput.value = '';
+    }
+
+    function addNewRow(title, target, achieved, weightage, hodEmployeeName, id = null, comment = null, fileUpload = null) {
+      rowCounter++;
+      const newRow = document.createElement('tr');
+      const titleSlug = title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      
+      if (id) {
+        newRow.setAttribute('data-id', id);
+      }
+      newRow.setAttribute('data-title', titleSlug);
+      newRow.setAttribute('data-target', target);
+      newRow.setAttribute('data-achieved', achieved);
+      newRow.setAttribute('data-weightage', weightage);
+      newRow.setAttribute('data-hod-employee', hodEmployeeName);
+      if (comment) {
+        newRow.setAttribute('data-comment', comment);
+      }
+      if (fileUpload) {
+        newRow.setAttribute('data-file-upload', fileUpload);
+      }
+      
+      const targetNum = parseFloat(target) || 0;
+      const achievedNum = parseFloat(achieved) || 0;
+      const weightageNum = parseFloat(weightage) || 0;
+      
+      const status = calculateStatus(targetNum, achievedNum);
+      const achievedPercentage = calculateAchievedPercentage(targetNum, achievedNum, weightageNum);
+      
+      newRow.innerHTML = `
+        <td>${rowCounter}</td>
+        <td>${title}</td>
+        <td>${targetNum}</td>
+        <td>${achievedNum}</td>
+        <td><span class="status-badge ${status.class}">${status.text}</span></td>
+        <td data-weightage="${weightageNum}" data-achieved-percentage="${achievedPercentage}">${weightageNum.toFixed(2)} / ${achievedPercentage.toFixed(2)}</td>
+        <td>
+          <button class="action-btn view-btn" data-id="${id || ''}" title="View">
+            <i class="fas fa-eye"></i>
+          </button>
+          <button class="action-btn edit-btn" data-id="${id || ''}" title="Edit">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="action-btn delete-btn" data-id="${id || ''}" title="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      `;
+      
+      tbody.appendChild(newRow);
+      
+      // Update summary row
+      updateSummaryRow();
+      
+      // Add event listeners for View, Edit and Delete buttons
+      const viewBtn = newRow.querySelector('.view-btn');
+      const editBtn = newRow.querySelector('.edit-btn');
+      const deleteBtn = newRow.querySelector('.delete-btn');
+      
+      viewBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Prevent row click
+        openViewModal(newRow);
+      });
+      
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Prevent row click
+        openModal(newRow);
+      });
+      
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Prevent row click
+        deleteRow(newRow, id);
+      });
+      
+      // Make row clickable for editing (but not when clicking buttons)
+      newRow.style.cursor = 'pointer';
+      newRow.addEventListener('click', (e) => {
+        // Don't open modal if clicking on buttons
+        if (!e.target.closest('.action-btn')) {
+          openModal(newRow);
+        }
+      });
+    }
+
+    // Make existing rows clickable for editing (but not when clicking buttons)
+    tbody.addEventListener('click', function(e) {
+      // Don't open modal if clicking on action buttons
+      if (e.target.closest('.action-btn')) {
+        return;
+      }
+      
+      const row = e.target.closest('tr');
+      if (row && row !== currentEditRow && !row.classList.contains('summary-row')) {
+        openModal(row);
+      }
+    });
+
+    [closeModalBtn, cancelEditBtn].forEach(btn => btn.addEventListener('click', closeModal));
+
+    saveEditBtn.addEventListener('click', () => {
+      if (!currentEditRow) {
+        return;
+      }
+      
+      const rowId = currentEditRow.getAttribute('data-id') || currentEditRow.getAttribute('data-edit-id');
+      const title = titleInput.value.trim();
+      const target = monthlyInput.value.trim();
+      const achieved = editAchievedInput.value.trim();
+      const weightage = editWeightageInput.value.trim();
+      const hodEmployee = editHodEmployeeInput.value.trim();
+      
+      if (!title) {
+        alert('Please enter a criteria');
+        return;
+      }
+      
+      if (!target || target < 0) {
+        alert('Please enter a valid target value');
+        return;
+      }
+      
+      if (!achieved || achieved < 0) {
+        alert('Please enter a valid achieved value');
+        return;
+      }
+      
+      if (!weightage || weightage < 0 || weightage > 100) {
+        alert('Please enter a valid weightage (0-100)');
+        return;
+      }
+      
+      // Disable button during save
+      saveEditBtn.disabled = true;
+      saveEditBtn.textContent = 'Saving...';
+      
+      // Update in database
+      const formData = new FormData();
+      if (rowId) {
+        formData.append('id', rowId);
+      }
+      formData.append('title', title);
+      formData.append('hod_employee', hodEmployee);
+      formData.append('monthly_target', target);
+      formData.append('achieved', achieved);
+      formData.append('weightage', weightage);
+      
+      fetch('save_performance_target.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Update UI row
+          const cells = currentEditRow.querySelectorAll('td');
+          const targetNum = parseFloat(target) || 0;
+          const achievedNum = parseFloat(achieved) || 0;
+          const weightageNum = parseFloat(weightage) || 0;
+          
+          const status = calculateStatus(targetNum, achievedNum);
+          const achievedPercentage = calculateAchievedPercentage(targetNum, achievedNum, weightageNum);
+          
+          if (cells.length >= 6) {
+            cells[1].textContent = title;
+            cells[2].textContent = targetNum;
+            cells[3].textContent = achievedNum;
+            cells[4].innerHTML = `<span class="status-badge ${status.class}">${status.text}</span>`;
+            cells[5].setAttribute('data-weightage', weightageNum);
+            cells[5].setAttribute('data-achieved-percentage', achievedPercentage);
+            cells[5].textContent = `${weightageNum.toFixed(2)} / ${achievedPercentage.toFixed(2)}`;
+          }
+          
+          currentEditRow.setAttribute('data-title', title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+          currentEditRow.setAttribute('data-target', target);
+          currentEditRow.setAttribute('data-achieved', achieved);
+          currentEditRow.setAttribute('data-weightage', weightage);
+          
+          if (data.id && !currentEditRow.getAttribute('data-id')) {
+            currentEditRow.setAttribute('data-id', data.id);
+          }
+          
+          updateSummaryRow();
+          closeModal();
+        } else {
+          alert('Error: ' + (data.message || 'Failed to update target'));
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Error: Failed to update target. Please try again.');
+      })
+      .finally(() => {
+        saveEditBtn.disabled = false;
+        saveEditBtn.textContent = 'Save Changes';
+      });
+    });
+
+    editModal.addEventListener('click', (event) => {
+      if (event.target === editModal) {
+        closeModal();
+      }
+    });
+
+    // Add modal handlers
+    addTitleBtn.addEventListener('click', openAddModal);
+    [closeAddModalBtn, cancelAddBtn].forEach(btn => btn.addEventListener('click', closeAddModal));
+
+    saveAddBtn.addEventListener('click', () => {
+      const title = addTitleInput.value.trim();
+      const target = addMonthlyInput.value.trim();
+      const achieved = '0'; // Default to 0
+      const weightage = addWeightageInput.value.trim() || '0';
+      const hodEmployeeName = addHodEmployeeInput.value.trim();
+      
+      if (!title) {
+        alert('Please enter a criteria');
+        return;
+      }
+      
+      if (!target || target < 0) {
+        alert('Please enter a valid target value');
+        return;
+      }
+      
+      if (!weightage || weightage < 0 || weightage > 100) {
+        alert('Please enter a valid weightage (0-100)');
+        return;
+      }
+      
+      if (!hodEmployeeName) {
+        alert('HOD/Employee is required');
+        return;
+      }
+      
+      // Disable button during save
+      saveAddBtn.disabled = true;
+      saveAddBtn.textContent = 'Saving...';
+      
+      // Save to database
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('hod_employee', hodEmployeeName);
+      formData.append('monthly_target', target);
+      formData.append('achieved', achieved);
+      formData.append('weightage', weightage);
+      
+      fetch('save_performance_target.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          addNewRow(title, target, achieved, weightage, hodEmployeeName, data.id);
+          closeAddModal();
+        } else {
+          alert('Error: ' + (data.message || 'Failed to save target'));
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Error: Failed to save target. Please try again.');
+      })
+      .finally(() => {
+        saveAddBtn.disabled = false;
+        saveAddBtn.textContent = 'Add Target';
+      });
+    });
+
+    addModal.addEventListener('click', (event) => {
+      if (event.target === addModal) {
+        closeAddModal();
+      }
+    });
+
+    // Function to fetch all HOD/Employees
+    function fetchAllHodEmployees() {
+      fetch('get_hods_list.php')
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.hods) {
+            allHodEmployees = data.hods;
+            // Initially populate with all or filter by selected department
+            filterEmployeesByDepartment();
+          } else {
+            console.error('Failed to fetch HOD/Employees:', data.message || 'Unknown error');
+            allHodEmployees = [];
+            employeeSelect.innerHTML = '<option value="">Select HOD/Employee</option>';
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching HOD/Employees:', error);
+          allHodEmployees = [];
+          employeeSelect.innerHTML = '<option value="">Select HOD/Employee</option>';
+        });
+    }
+
+    // Function to filter and populate HOD/Employee dropdown based on selected department
+    function filterEmployeesByDepartment() {
+      const selectedDepartment = departmentSelect.value;
+      
+      // Clear existing options except the first one
+      employeeSelect.innerHTML = '<option value="">Select HOD/Employee</option>';
+      
+      if (!selectedDepartment) {
+        // If no department selected, show all HOD/Employees
+        allHodEmployees.forEach(emp => {
+          const option = document.createElement('option');
+          option.value = emp.id;
+          option.textContent = emp.display_text || emp.name;
+          employeeSelect.appendChild(option);
+        });
+        return;
+      }
+
+      // Filter HOD/Employees by selected department
+      const filteredEmployees = allHodEmployees.filter(emp => {
+        const empDepartment = emp.department || '';
+        // Case-insensitive comparison
+        return empDepartment.toUpperCase() === selectedDepartment.toUpperCase();
+      });
+
+      // Populate dropdown with filtered employees
+      if (filteredEmployees.length > 0) {
+        filteredEmployees.forEach(emp => {
+          const option = document.createElement('option');
+          option.value = emp.id;
+          option.textContent = emp.display_text || emp.name;
+          employeeSelect.appendChild(option);
+        });
+      } else {
+        // If no employees found for selected department
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'No HOD/Employee found for this department';
+        option.disabled = true;
+        employeeSelect.appendChild(option);
+      }
+    }
+
+    // Event listener for department dropdown change
+    departmentSelect.addEventListener('change', function() {
+      filterEmployeesByDepartment();
+    });
+
+    // Function to load performance targets from database
+    function loadPerformanceTargets() {
+      fetch('get_performance_targets.php')
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.targets) {
+            // Clear existing rows
+            tbody.innerHTML = '';
+            rowCounter = 0;
+            
+            // Load targets from database
+            data.targets.forEach(target => {
+              const achieved = target.achieved || 0;
+              const weightage = target.weightage || 0;
+              const comment = target.comment || null;
+              const fileUpload = target.file_upload || null;
+              addNewRow(target.title, target.monthly_target, achieved, weightage, target.hod_employee, target.id, comment, fileUpload);
+            });
+          }
+        })
+        .catch(error => {
+          console.error('Error loading performance targets:', error);
+        });
+    }
+
+    // Function to delete a row
+    function deleteRow(row, id) {
+      if (!id) {
+        alert('Cannot delete: No ID found');
+        return;
+      }
+
+      // Confirm deletion
+      if (!confirm('Are you sure you want to delete this performance target?')) {
+        return;
+      }
+
+      // Disable delete button during deletion
+      const deleteBtn = row.querySelector('.delete-btn');
+      const originalText = deleteBtn.innerHTML;
+      deleteBtn.disabled = true;
+      deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+
+      // Send delete request to server
+      const formData = new FormData();
+      formData.append('id', id);
+
+      fetch('delete_performance_target.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Remove row from table
+          row.remove();
+          
+          // Update summary row
+          updateSummaryRow();
+          
+          // Recalculate row numbers
+          const rows = tbody.querySelectorAll('tr');
+          rows.forEach((r, index) => {
+            const firstCell = r.querySelector('td:first-child');
+            if (firstCell) {
+              firstCell.textContent = index + 1;
+            }
+          });
+          
+          // Update rowCounter
+          rowCounter = rows.length;
+          
+          alert('Performance target deleted successfully');
+        } else {
+          alert('Error: ' + (data.message || 'Failed to delete target'));
+          deleteBtn.disabled = false;
+          deleteBtn.innerHTML = originalText;
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Error: Failed to delete target. Please try again.');
+        deleteBtn.disabled = false;
+        deleteBtn.innerHTML = originalText;
+      });
+    }
+
+    // Function to filter table rows based on selected filters
+    function filterTableRows() {
+      const selectedDepartment = departmentSelect.value;
+      const selectedEmployeeId = employeeSelect.value;
+      const selectedType = document.getElementById('typeSelect').value;
+      const selectedDate = document.getElementById('dateInput').value;
+      
+      // Get selected employee name
+      let selectedEmployeeName = '';
+      if (selectedEmployeeId) {
+        const selectedOption = employeeSelect.options[employeeSelect.selectedIndex];
+        selectedEmployeeName = selectedOption ? selectedOption.textContent.trim() : '';
+      }
+      
+      // Helper function to clean employee name for comparison
+      function cleanEmployeeName(name) {
+        if (!name) return '';
+        // Remove role info like "(HOD)", "(Employee)", etc. and convert to lowercase
+        return name.replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
+      }
+      
+      const rows = tbody.querySelectorAll('tr');
+      let visibleCount = 0;
+      
+      rows.forEach(row => {
+        const rowEmployeeName = row.getAttribute('data-hod-employee') || '';
+        
+        // Filter by HOD/Employee if selected
+        let shouldShow = true;
+        
+        if (selectedEmployeeName && selectedEmployeeName !== 'Select HOD/Employee' && selectedEmployeeName !== '') {
+          const cleanSelected = cleanEmployeeName(selectedEmployeeName);
+          const cleanRow = cleanEmployeeName(rowEmployeeName);
+          
+          // Exact match (case-insensitive, after cleaning)
+          if (cleanRow && cleanSelected) {
+            if (cleanRow !== cleanSelected) {
+              shouldShow = false;
+            }
+          } else if (!cleanRow) {
+            // If row doesn't have employee name, hide it
+            shouldShow = false;
+          }
+        }
+        
+        // Show or hide row
+        if (shouldShow) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+      
+      // Update summary row based on visible rows only
+      updateSummaryRow();
+      
+      // Show message if no rows match
+      if (visibleCount === 0 && selectedEmployeeName && selectedEmployeeName !== 'Select HOD/Employee') {
+        console.log('No rows found for selected HOD/Employee');
+      }
+    }
+
+    // Search button event listener
+    document.getElementById('searchBtn').addEventListener('click', function() {
+      filterTableRows();
+    });
+
+    // Fetch all HOD/Employees on page load
+    fetchAllHodEmployees();
+    
+    // Load performance targets from database on page load
+    loadPerformanceTargets();
+  </script>
+</body>
+</html>
+

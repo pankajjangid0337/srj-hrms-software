@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Complaint Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#2563eb',
+            secondary: '#64748b',
+            success: '#16a34a',
+            warning: '#ea580c',
+            danger: '#dc2626',
+            light: '#f8fafc'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 0.35rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 250px;
+    }
+    
+    .complaint-row {
+      transition: all 0.2s ease;
+    }
+    
+    .complaint-row:hover {
+      background-color: #f1f5f9;
+    }
+    
+    /* Toggle switch */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #2563eb;
+    }
+    
+         .toggle-checkbox:checked + .toggle-label {
+       background-color: #2563eb;
+     }
+     
+     /* Back button styles */
+     .btn-back {
+       padding: 0.5rem 0.75rem;
+       border: 1px solid #6c757d;
+       border-radius: 0.25rem;
+       background: white;
+       color: #6c757d;
+       cursor: pointer;
+       font-size: 0.875rem;
+       transition: all 0.2s;
+       display: inline-flex;
+       align-items: center;
+       justify-content: center;
+     }
+     
+     .btn-back:hover {
+       background-color: #4f46e5;
+       border-color: #4f46e5;
+       color: white;
+       transform: translateY(-1px);
+     }
+     
+     /* Modal animations */
+     .modal-enter {
+       animation: modalEnter 0.3s ease-out forwards;
+     }
+     
+     .modal-exit {
+       animation: modalExit 0.3s ease-in forwards;
+     }
+     
+     @keyframes modalEnter {
+       from {
+         opacity: 0;
+         transform: scale(0.95) translateY(-20px);
+       }
+       to {
+         opacity: 1;
+         transform: scale(1) translateY(0);
+       }
+     }
+     
+     @keyframes modalExit {
+       from {
+         opacity: 1;
+         transform: scale(1) translateY(0);
+       }
+       to {
+         opacity: 0;
+         transform: scale(0.95) translateY(-20px);
+       }
+     }
+     
+     /* Notification animations */
+     .notification-enter {
+       animation: notificationEnter 0.3s ease-out forwards;
+     }
+     
+     .notification-exit {
+       animation: notificationExit 0.3s ease-in forwards;
+     }
+     
+     @keyframes notificationEnter {
+       from {
+         opacity: 0;
+         transform: translateX(100%);
+       }
+       to {
+         opacity: 1;
+         transform: translateX(0);
+       }
+     }
+     
+     @keyframes notificationExit {
+       from {
+         opacity: 1;
+         transform: translateX(0);
+       }
+       to {
+         opacity: 0;
+         transform: translateX(100%);
+       }
+     }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div class="flex">
+    <!-- Main Content -->
+    <div class="flex-1">
+      <!-- Header -->
+      <header class="bg-white shadow-sm">
+        <div class="flex items-center justify-between p-4">
+          <div class="flex items-center" style="gap: 1rem;">
+            <button class="btn-back" onclick="window.location.href='dashboard.html'" title="Back to Dashboard">
+              <i class="fas fa-arrow-left"></i>
+            </button>
+            <h1 class="text-xl font-bold text-gray-800">HR Complaint Management</h1>
+          </div>
+          <div class="flex items-center space-x-4">
+            <div class="relative">
+              <i class="fas fa-bell text-gray-500"></i>
+              <span class="absolute -top-1 -right-1 bg-danger rounded-full w-3 h-3"></span>
+            </div>
+            <div class="flex items-center">
+              <img class="h-8 w-8 rounded-full" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'%3E%3Cpath fill-rule='evenodd' d='M18.685 19.097A9.723 9.723 0 0021.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 003.065 7.097A9.716 9.716 0 0012 21.75a9.716 9.716 0 006.685-2.653zm-12.54-1.285A7.486 7.486 0 0112 15a7.486 7.486 0 015.855 2.812A8.224 8.224 0 0112 20.25a8.224 8.224 0 01-5.855-2.438zM15.75 9a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z' clip-rule='evenodd' /%3E%3C/svg%3E" alt="HR Admin">
+              <span class="ml-2 text-sm font-medium">HR Admin</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="p-6">
+        <!-- Dashboard Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+            <div class="flex items-center">
+              <div class="p-3 rounded-lg bg-blue-100">
+                <i class="fas fa-bullhorn text-primary text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h2 class="text-2xl font-bold text-gray-800" id="total-complaints">0</h2>
+                <p class="text-sm text-gray-500">Total Complaints</p>
+              </div>
+            </div>
+            <div class="mt-4">
+              <p class="text-xs text-success flex items-center">
+                <i class="fas fa-arrow-up mr-1"></i> Live data
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+            <div class="flex items-center">
+              <div class="p-3 rounded-lg bg-orange-100">
+                <i class="fas fa-clock text-warning text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h2 class="text-2xl font-bold text-gray-800" id="pending-complaints">0</h2>
+                <p class="text-sm text-gray-500">Pending Review</p>
+              </div>
+            </div>
+            <div class="mt-4">
+              <p class="text-xs text-danger flex items-center">
+                <i class="fas fa-arrow-up mr-1"></i> Requires attention
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+            <div class="flex items-center">
+              <div class="p-3 rounded-lg bg-green-100">
+                <i class="fas fa-check-circle text-success text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h2 class="text-2xl font-bold text-gray-800" id="resolved-complaints">0</h2>
+                <p class="text-sm text-gray-500">Resolved</p>
+              </div>
+            </div>
+            <div class="mt-4">
+              <p class="text-xs text-success flex items-center">
+                <i class="fas fa-arrow-up mr-1"></i> Completed
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+            <div class="flex items-center">
+              <div class="p-3 rounded-lg bg-red-100">
+                <i class="fas fa-exclamation-circle text-danger text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h2 class="text-2xl font-bold text-gray-800" id="urgent-complaints">0</h2>
+                <p class="text-sm text-gray-500">Urgent</p>
+              </div>
+            </div>
+            <div class="mt-4">
+              <p class="text-xs text-danger flex items-center">
+                <i class="fas fa-exclamation-triangle mr-1"></i> High priority
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Complaints List -->
+          <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-100">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-lg font-semibold text-gray-800">Recent Complaints</h2>
+                  <button class="text-xs text-primary font-medium">View All</button>
+                </div>
+              </div>
+              <div class="divide-y divide-gray-100" id="complaints-list">
+                <!-- Complaints will be loaded here dynamically -->
+                <div class="px-6 py-8 text-center">
+                  <div class="text-gray-400">
+                    <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                    <p>Loading complaints...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar -->
+          <div class="space-y-6">
+                         <!-- Categories Chart -->
+             <div class="bg-white rounded-xl shadow-sm p-6">
+               <h2 class="text-lg font-semibold text-gray-800 mb-4">Complaints by Category</h2>
+               <div class="space-y-4" id="categories-chart">
+                 <!-- Categories will be loaded here dynamically -->
+                 <div class="text-center py-4">
+                   <div class="text-gray-400">
+                     <i class="fas fa-spinner fa-spin text-lg mb-2"></i>
+                     <p class="text-sm">Loading categories...</p>
+                   </div>
+                 </div>
+               </div>
+             </div>
+
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+              <h2 class="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h2>
+              <div class="space-y-3">
+                <button class="w-full flex items-center justify-between p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition">
+                  <span class="text-sm font-medium text-gray-700">Generate Monthly Report</span>
+                  <i class="fas fa-chart-bar text-primary"></i>
+                </button>
+                <button class="w-full flex items-center justify-between p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition">
+                  <span class="text-sm font-medium text-gray-700">Add New Priority</span>
+                  <i class="fas fa-flag text-warning"></i>
+                </button>
+                <button class="w-full flex items-center justify-between p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition">
+                  <span class="text-sm font-medium text-gray-700">Manage Categories</span>
+                  <i class="fas fa-tags text-success"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+             </main>
+     </div>
+   </div>
+
+   <!-- Status Update Modal -->
+   <div id="modalOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+   
+   <div id="statusModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
+       <!-- Modal Header -->
+       <div class="flex items-center justify-between p-6 border-b border-gray-200">
+         <div class="flex items-center">
+           <div class="p-2 rounded-lg bg-blue-100 mr-3">
+             <i class="fas fa-edit text-blue-600 text-lg"></i>
+           </div>
+           <div>
+             <h3 class="text-lg font-semibold text-gray-800">Update Complaint Status</h3>
+             <p class="text-sm text-gray-500">Change the status of this complaint</p>
+           </div>
+         </div>
+         <button onclick="closeStatusModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+           <i class="fas fa-times text-xl"></i>
+         </button>
+       </div>
+       
+       <!-- Modal Body -->
+       <div class="p-6">
+         <div class="mb-6">
+           <label class="block text-sm font-medium text-gray-700 mb-2">Current Status</label>
+           <div class="flex items-center">
+             <span id="currentStatus" class="status-badge bg-gray-100 text-gray-600">Pending</span>
+           </div>
+         </div>
+         
+         <div class="mb-6">
+           <label for="newStatusSelect" class="block text-sm font-medium text-gray-700 mb-2">New Status</label>
+           <select id="newStatusSelect" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+             <option value="">Select new status</option>
+             <option value="Pending">Pending</option>
+             <option value="In Progress">In Progress</option>
+             <option value="Resolved">Resolved</option>
+             <option value="Closed">Closed</option>
+           </select>
+         </div>
+         
+         <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+           <div class="flex items-start">
+             <i class="fas fa-info-circle text-blue-500 mt-0.5 mr-2"></i>
+             <div class="text-sm text-blue-700">
+               <p class="font-medium mb-1">Status Guidelines:</p>
+               <ul class="space-y-1 text-xs">
+                 <li>• <strong>Pending:</strong> Complaint received, awaiting review</li>
+                 <li>• <strong>In Progress:</strong> Complaint is being investigated/resolved</li>
+                 <li>• <strong>Resolved:</strong> Complaint has been successfully resolved</li>
+                 <li>• <strong>Closed:</strong> Complaint is closed (no further action needed)</li>
+               </ul>
+             </div>
+           </div>
+         </div>
+       </div>
+       
+       <!-- Modal Footer -->
+       <div class="flex items-center justify-end gap-3 p-6 border-t border-gray-200">
+         <button onclick="closeStatusModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors">
+           Cancel
+         </button>
+         <button id="submitStatusBtn" onclick="submitStatusUpdate()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+           <i class="fas fa-save"></i>
+           Update Status
+         </button>
+       </div>
+     </div>
+   </div>
+
+   <!-- Complaint Details Modal -->
+   <div id="complaintDetailsModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+     <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto transform transition-all duration-300 scale-95 opacity-0" id="complaintDetailsContent">
+       <!-- Modal Header -->
+       <div class="flex items-center justify-between p-6 border-b border-gray-200 sticky top-0 bg-white">
+         <div class="flex items-center">
+           <div class="p-2 rounded-lg bg-red-100 mr-3">
+             <i class="fas fa-exclamation-triangle text-red-600 text-lg"></i>
+           </div>
+           <div>
+             <h3 class="text-lg font-semibold text-gray-800">Complaint Details</h3>
+             <p class="text-sm text-gray-500">View complete complaint information</p>
+           </div>
+         </div>
+         <button onclick="closeComplaintDetailsModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+           <i class="fas fa-times text-xl"></i>
+         </button>
+       </div>
+       
+       <!-- Modal Body -->
+       <div class="p-6">
+         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+           <!-- Left Column -->
+           <div class="space-y-6">
+             <!-- Basic Information -->
+             <div class="bg-gray-50 rounded-lg p-4">
+               <h4 class="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                 <i class="fas fa-info-circle mr-2 text-blue-500"></i>
+                 Basic Information
+               </h4>
+               <div class="space-y-3">
+                 <div class="flex justify-between">
+                   <span class="text-sm text-gray-600">Reference ID:</span>
+                   <span class="text-sm font-medium text-gray-800" id="complaint-ref-id">-</span>
+                 </div>
+                 <div class="flex justify-between">
+                   <span class="text-sm text-gray-600">Subject:</span>
+                   <span class="text-sm font-medium text-gray-800" id="complaint-subject">-</span>
+                 </div>
+                 <div class="flex justify-between">
+                   <span class="text-sm text-gray-600">Category:</span>
+                   <span class="text-sm font-medium text-gray-800" id="complaint-category">-</span>
+                 </div>
+                 <div class="flex justify-between">
+                   <span class="text-sm text-gray-600">Urgency:</span>
+                   <span class="text-sm font-medium text-gray-800" id="complaint-urgency">-</span>
+                 </div>
+                 <div class="flex justify-between">
+                   <span class="text-sm text-gray-600">Status:</span>
+                   <span class="text-sm font-medium text-gray-800" id="complaint-status">-</span>
+                 </div>
+                 <div class="flex justify-between">
+                   <span class="text-sm text-gray-600">Submitted:</span>
+                   <span class="text-sm font-medium text-gray-800" id="complaint-date">-</span>
+                 </div>
+               </div>
+             </div>
+
+             <!-- Employee Information -->
+             <div class="bg-gray-50 rounded-lg p-4">
+               <h4 class="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                 <i class="fas fa-user mr-2 text-green-500"></i>
+                 Employee Information
+               </h4>
+               <div class="space-y-3">
+                 <div class="flex justify-between">
+                   <span class="text-sm text-gray-600">Employee Name:</span>
+                   <span class="text-sm font-medium text-gray-800" id="complaint-employee-name">-</span>
+                 </div>
+                 <div class="flex justify-between">
+                   <span class="text-sm text-gray-600">Username:</span>
+                   <span class="text-sm font-medium text-gray-800" id="complaint-username">-</span>
+                 </div>
+                 <div class="flex justify-between">
+                   <span class="text-sm text-gray-600">Employee ID:</span>
+                   <span class="text-sm font-medium text-gray-800" id="complaint-emp-id">-</span>
+                 </div>
+               </div>
+             </div>
+           </div>
+
+           <!-- Right Column -->
+           <div class="space-y-6">
+             <!-- Complaint Details -->
+             <div class="bg-gray-50 rounded-lg p-4">
+               <h4 class="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                 <i class="fas fa-file-alt mr-2 text-purple-500"></i>
+                 Complaint Details
+               </h4>
+               <div class="bg-white rounded-lg p-4 border border-gray-200">
+                 <p class="text-sm text-gray-700 leading-relaxed" id="complaint-details">-</p>
+               </div>
+             </div>
+
+             <!-- Attachment -->
+             <div class="bg-gray-50 rounded-lg p-4" id="attachment-section" style="display: none;">
+               <h4 class="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                 <i class="fas fa-paperclip mr-2 text-orange-500"></i>
+                 Attachment
+               </h4>
+               <div class="bg-white rounded-lg p-4 border border-gray-200">
+                 <a href="#" id="complaint-attachment" class="text-sm text-blue-600 hover:text-blue-800 flex items-center">
+                   <i class="fas fa-download mr-2"></i>
+                   <span id="attachment-name">Download Attachment</span>
+                 </a>
+               </div>
+             </div>
+
+             <!-- Actions -->
+             <div class="bg-gray-50 rounded-lg p-4">
+               <h4 class="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                 <i class="fas fa-cogs mr-2 text-indigo-500"></i>
+                 Actions
+               </h4>
+               <div class="space-y-3">
+                 <button onclick="updateStatusFromDetails()" class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                   <i class="fas fa-edit"></i>
+                   Update Status
+                 </button>
+                 <button onclick="closeComplaintDetailsModal()" class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                   <i class="fas fa-times"></i>
+                   Close
+                 </button>
+               </div>
+             </div>
+           </div>
+         </div>
+       </div>
+     </div>
+   </div>
+
+   <!-- Notification -->
+   <div id="notification" class="fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transform transition-all duration-300 hidden">
+     <div class="flex items-center">
+       <i id="notificationIcon" class="fas fa-check-circle mr-2"></i>
+       <span id="notificationText"></span>
+     </div>
+   </div>
+
+  <script>
+         document.addEventListener('DOMContentLoaded', function() {
+       // Load complaints from database
+       loadComplaints();
+       
+       // Refresh complaints every 30 seconds
+       setInterval(loadComplaints, 30000);
+       
+       // Modal event listeners
+       const modalOverlay = document.getElementById('modalOverlay');
+       const statusModal = document.getElementById('statusModal');
+       const complaintDetailsModal = document.getElementById('complaintDetailsModal');
+       
+       // Close status modal when clicking overlay
+       modalOverlay.addEventListener('click', function(e) {
+         if (e.target === modalOverlay) {
+           closeStatusModal();
+         }
+       });
+       
+       // Close complaint details modal when clicking outside
+       complaintDetailsModal.addEventListener('click', function(e) {
+         if (e.target === complaintDetailsModal) {
+           closeComplaintDetailsModal();
+         }
+       });
+       
+       // Close modals when pressing Escape key
+       document.addEventListener('keydown', function(e) {
+         if (e.key === 'Escape') {
+           if (!statusModal.classList.contains('hidden')) {
+             closeStatusModal();
+           }
+           if (!complaintDetailsModal.classList.contains('hidden')) {
+             closeComplaintDetailsModal();
+           }
+         }
+       });
+       
+       // Prevent modals from closing when clicking inside modal content
+       statusModal.addEventListener('click', function(e) {
+         e.stopPropagation();
+       });
+       
+       complaintDetailsModal.addEventListener('click', function(e) {
+         e.stopPropagation();
+       });
+     });
+    
+         function loadComplaints() {
+       fetch('get_complaints.php')
+         .then(response => response.json())
+         .then(data => {
+           if (data.success) {
+             updateDashboardStats(data.stats);
+             updateComplaintsList(data.complaints);
+             updateCategoriesChart(data.categories);
+           } else {
+             console.error('Error loading complaints:', data.error);
+             document.getElementById('complaints-list').innerHTML = 
+               '<div class="px-6 py-8 text-center text-red-500">Error loading complaints</div>';
+           }
+         })
+         .catch(error => {
+           console.error('Error:', error);
+           document.getElementById('complaints-list').innerHTML = 
+             '<div class="px-6 py-8 text-center text-red-500">Network error loading complaints</div>';
+         });
+     }
+    
+         function updateDashboardStats(stats) {
+       document.getElementById('total-complaints').textContent = stats.total || 0;
+       document.getElementById('pending-complaints').textContent = stats.pending || 0;
+       document.getElementById('resolved-complaints').textContent = stats.resolved || 0;
+       document.getElementById('urgent-complaints').textContent = stats.high_urgency || 0;
+     }
+     
+     function updateCategoriesChart(categories) {
+       const container = document.getElementById('categories-chart');
+       
+       if (categories.length === 0) {
+         container.innerHTML = `
+           <div class="text-center py-4">
+             <div class="text-gray-400">
+               <i class="fas fa-chart-pie text-lg mb-2"></i>
+               <p class="text-sm">No complaints found</p>
+             </div>
+           </div>
+         `;
+         return;
+       }
+       
+       // Color array for different categories
+       const colors = ['bg-primary', 'bg-warning', 'bg-success', 'bg-secondary', 'bg-purple-500', 'bg-pink-500'];
+       
+       container.innerHTML = categories.map((category, index) => {
+         const color = colors[index % colors.length];
+         return `
+           <div>
+             <div class="flex items-center justify-between mb-1">
+               <span class="text-sm font-medium text-gray-700">${category.name}</span>
+               <span class="text-sm text-gray-500">${category.percentage}%</span>
+             </div>
+             <div class="w-full bg-gray-200 rounded-full h-2">
+               <div class="${color} h-2 rounded-full transition-all duration-500" style="width: ${category.percentage}%"></div>
+             </div>
+             <div class="flex justify-between items-center mt-1">
+               <span class="text-xs text-gray-400">${category.count} complaints</span>
+             </div>
+           </div>
+         `;
+       }).join('');
+     }
+    
+    function updateComplaintsList(complaints) {
+      const container = document.getElementById('complaints-list');
+      
+      if (complaints.length === 0) {
+        container.innerHTML = `
+          <div class="px-6 py-8 text-center">
+            <div class="text-gray-400">
+              <i class="fas fa-inbox text-3xl mb-2"></i>
+              <p>No complaints found</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = complaints.map(complaint => `
+        <div class="complaint-row px-6 py-4 cursor-pointer" onclick="viewComplaint(${complaint.id})">
+          <div class="flex items-center justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-medium text-gray-800">${complaint.subject}</h3>
+                ${complaint.urgency === 'high' ? '<span class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded">URGENT</span>' : ''}
+              </div>
+              <p class="text-xs text-gray-500 mt-1">
+                Submitted by: ${complaint.employee_name} (${complaint.username}) • ${complaint.created_at}
+              </p>
+              <p class="text-xs text-gray-400 mt-1">Category: ${complaint.category}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="status-badge ${getStatusBadgeClass(complaint.status)}">${complaint.status}</span>
+              <button onclick="event.stopPropagation(); updateStatus(${complaint.id})" 
+                      class="text-xs text-primary hover:text-blue-700">
+                <i class="fas fa-edit"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function getStatusBadgeClass(status) {
+      switch(status.toLowerCase()) {
+        case 'pending': return 'bg-primary/10 text-primary';
+        case 'in progress': return 'bg-warning/10 text-warning';
+        case 'resolved': return 'bg-success/10 text-success';
+        case 'closed': return 'bg-secondary/10 text-secondary';
+        default: return 'bg-gray-100 text-gray-600';
+      }
+    }
+    
+    function viewComplaint(complaintId) {
+      // Show loading state in modal
+      const modal = document.getElementById('complaintDetailsModal');
+      const modalContent = document.getElementById('complaintDetailsContent');
+      
+      modal.classList.remove('hidden');
+      
+      // Add animation class
+      setTimeout(() => {
+        modalContent.classList.add('modal-enter');
+      }, 10);
+      
+      // Show loading state
+      document.getElementById('complaint-ref-id').textContent = 'Loading...';
+      document.getElementById('complaint-subject').textContent = 'Loading...';
+      document.getElementById('complaint-category').textContent = 'Loading...';
+      document.getElementById('complaint-urgency').textContent = 'Loading...';
+      document.getElementById('complaint-status').textContent = 'Loading...';
+      document.getElementById('complaint-date').textContent = 'Loading...';
+      document.getElementById('complaint-employee-name').textContent = 'Loading...';
+      document.getElementById('complaint-username').textContent = 'Loading...';
+      document.getElementById('complaint-emp-id').textContent = 'Loading...';
+      document.getElementById('complaint-details').textContent = 'Loading complaint details...';
+      
+      // Hide attachment section initially
+      document.getElementById('attachment-section').style.display = 'none';
+      
+      // Store the complaint ID for later use
+      modal.setAttribute('data-complaint-id', complaintId);
+      
+      // Fetch complaint details from database
+      fetch(`get_complaint_details.php?id=${complaintId}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            const complaint = data.complaint;
+            
+            // Populate the modal with complaint details
+            document.getElementById('complaint-ref-id').textContent = complaint.reference_id;
+            document.getElementById('complaint-subject').textContent = complaint.subject;
+            document.getElementById('complaint-category').textContent = complaint.category;
+            document.getElementById('complaint-urgency').textContent = complaint.urgency === 'high' ? 'High' : 'Normal';
+            document.getElementById('complaint-status').textContent = complaint.status;
+            document.getElementById('complaint-date').textContent = complaint.created_at;
+            document.getElementById('complaint-employee-name').textContent = complaint.employee_name;
+            document.getElementById('complaint-username').textContent = complaint.username;
+            document.getElementById('complaint-emp-id').textContent = complaint.emp_id;
+            document.getElementById('complaint-details').textContent = complaint.details || 'No details provided';
+            
+            // Show attachment section if attachment exists
+            if (complaint.attachment && complaint.attachment.trim() !== '') {
+              document.getElementById('attachment-section').style.display = 'block';
+              document.getElementById('complaint-attachment').href = complaint.attachment;
+              document.getElementById('attachment-name').textContent = complaint.attachment.split('/').pop() || 'Download Attachment';
+            } else {
+              document.getElementById('attachment-section').style.display = 'none';
+            }
+          } else {
+            // Show error message
+            document.getElementById('complaint-subject').textContent = 'Error loading complaint';
+            document.getElementById('complaint-details').textContent = data.error || 'Failed to load complaint details';
+            showNotification('Error loading complaint details: ' + (data.error || 'Unknown error'), 'error');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          document.getElementById('complaint-subject').textContent = 'Error loading complaint';
+          document.getElementById('complaint-details').textContent = 'Network error. Please try again.';
+          showNotification('Network error loading complaint details', 'error');
+        });
+    }
+    
+         function updateStatus(complaintId) {
+       // Show the modal
+       const modal = document.getElementById('statusModal');
+       const overlay = document.getElementById('modalOverlay');
+       const modalContent = document.getElementById('modalContent');
+       
+       modal.classList.remove('hidden');
+       overlay.classList.remove('hidden');
+       
+       // Add animation class
+       setTimeout(() => {
+         modalContent.classList.add('modal-enter');
+       }, 10);
+       
+       // Store the complaint ID for later use
+       modal.setAttribute('data-complaint-id', complaintId);
+       
+       // Get current status and set it in the modal
+       const currentStatus = document.querySelector(`[onclick="viewComplaint(${complaintId})"] .status-badge`).textContent;
+       document.getElementById('currentStatus').textContent = currentStatus;
+       
+       // Reset select dropdown
+       document.getElementById('newStatusSelect').value = '';
+     }
+     
+     function closeStatusModal() {
+       const modal = document.getElementById('statusModal');
+       const overlay = document.getElementById('modalOverlay');
+       const modalContent = document.getElementById('modalContent');
+       
+       // Add exit animation
+       modalContent.classList.remove('modal-enter');
+       modalContent.classList.add('modal-exit');
+       
+       // Hide after animation
+       setTimeout(() => {
+         modal.classList.add('hidden');
+         overlay.classList.add('hidden');
+         modalContent.classList.remove('modal-exit');
+       }, 300);
+     }
+     
+     function closeComplaintDetailsModal() {
+       const modal = document.getElementById('complaintDetailsModal');
+       const modalContent = document.getElementById('complaintDetailsContent');
+       
+       // Add exit animation
+       modalContent.classList.remove('modal-enter');
+       modalContent.classList.add('modal-exit');
+       
+       // Hide after animation
+       setTimeout(() => {
+         modal.classList.add('hidden');
+         modalContent.classList.remove('modal-exit');
+       }, 300);
+     }
+     
+     function updateStatusFromDetails() {
+       const complaintId = document.getElementById('complaintDetailsModal').getAttribute('data-complaint-id');
+       closeComplaintDetailsModal();
+       
+       // Open the status update modal
+       setTimeout(() => {
+         updateStatus(complaintId);
+       }, 350);
+     }
+     
+     function submitStatusUpdate() {
+       const complaintId = document.getElementById('statusModal').getAttribute('data-complaint-id');
+       const newStatus = document.getElementById('newStatusSelect').value;
+       
+       if (!newStatus) {
+         alert('Please select a status');
+         return;
+       }
+       
+       // Show loading state
+       const submitBtn = document.getElementById('submitStatusBtn');
+       const originalText = submitBtn.innerHTML;
+       submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+       submitBtn.disabled = true;
+       
+       const formData = new FormData();
+       formData.append('complaint_id', complaintId);
+       formData.append('status', newStatus);
+       
+       fetch('update_complaint_status.php', {
+         method: 'POST',
+         body: formData
+       })
+       .then(response => response.json())
+       .then(data => {
+         if (data.success) {
+           // Show success message
+           showNotification('Status updated successfully!', 'success');
+           closeStatusModal();
+           loadComplaints(); // Refresh the list
+         } else {
+           showNotification('Error: ' + (data.error || 'Failed to update status'), 'error');
+         }
+       })
+       .catch(error => {
+         console.error('Error:', error);
+         showNotification('Error updating status. Please try again.', 'error');
+       })
+       .finally(() => {
+         // Reset button state
+         submitBtn.innerHTML = originalText;
+         submitBtn.disabled = false;
+       });
+     }
+     
+     function showNotification(message, type) {
+       const notification = document.getElementById('notification');
+       const notificationText = document.getElementById('notificationText');
+       const notificationIcon = document.getElementById('notificationIcon');
+       
+       notificationText.textContent = message;
+       
+       // Set icon and colors based on type
+       if (type === 'success') {
+         notification.className = 'fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transform transition-all duration-300 bg-green-500 text-white notification-enter';
+         notificationIcon.className = 'fas fa-check-circle mr-2';
+       } else {
+         notification.className = 'fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transform transition-all duration-300 bg-red-500 text-white notification-enter';
+         notificationIcon.className = 'fas fa-exclamation-circle mr-2';
+       }
+       
+       notification.classList.remove('hidden');
+       
+       // Auto hide after 3 seconds
+       setTimeout(() => {
+         notification.classList.add('notification-exit');
+         setTimeout(() => {
+           notification.classList.add('hidden');
+           notification.classList.remove('notification-exit');
+         }, 300);
+       }, 3000);
+     }
+  </script>
+</body>
+</html>
